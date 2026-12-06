@@ -48,8 +48,17 @@ sphinx = "*"
 furo = "*"
 sphinxcontrib-mermaid = "*"
 
+# Rendering of the examples (examples/, `pixi run -e render ...`): ParaView's pvbatch
+# (headless, raster or the OSPRay path tracer) and ffmpeg for the mp4 and gif. Its own
+# environment, so ParaView's VTK and Python never mix with NeoFOAM's.
+[feature.render.dependencies]
+python = "3.12.*"
+paraview = "6.2.*"
+ffmpeg = "*"
+
 [environments]
 default = ["dev", "neofoam", "docs"]
+render = { features = ["render"], no-default-feature = true }
 
 [tasks]
 install = 'pip install -e . --no-build-isolation --no-deps'
@@ -57,12 +66,16 @@ test = { cmd = "pytest -v", depends-on = ["install"] }
 # Exports a benchmark's NeoFOAM sweep (benchmark.yaml) to results/ and runs it with one
 # snakemake command (printed): pixi run benchmark FOLDER [--smoke] [--method NAME] [-c N]
 benchmark = { cmd = "bash scripts/benchmark.sh", depends-on = ["install"] }
+# Runs an example (examples/NAME: case, smoke, render.py) and renders its mp4, gif and
+# ParaView state into results/examples/NAME:
+# pixi run example examples/NAME [--smoke] [--executor E] [--raytrace] [--render-only]
+example = { cmd = "bash scripts/example.sh", depends-on = ["install"] }
 # Builds and installs NeoFOAM (C++ core, Kokkos OpenMP+CUDA, Ginkgo, pybFoam on v2406)
 # from $NEOFOAM_SRC (or the given checkout) into this environment; 4 jobs, under build.lock.
 install-neofoam = "bash scripts/install_neofoam.sh"
 # The documentation: copies the benchmark outputs of results/ into doc/_generated/ (the
 # committed snapshot), then builds doc/_build/html with warnings as errors.
 docs = "python doc/_scripts/sync_results.py && sphinx-build -W -b html doc doc/_build/html"
-lint = "ruff check src test benchmarks && ruff format --check src test benchmarks"
-format = "ruff format src test benchmarks && ruff check --fix src test benchmarks"
+lint = "ruff check src test benchmarks examples && ruff format --check src test benchmarks examples"
+format = "ruff format src test benchmarks examples && ruff check --fix src test benchmarks examples"
 type-check = "mypy"

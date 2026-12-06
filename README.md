@@ -24,6 +24,16 @@ changes drastically from the published snapshot.
 | [singlePhase/cavity](https://exasim-project.com/neofoam_tutorials/single_phase/cavity.html) | laminar lid-driven cavity, against Ghia et al. and icoFoam |
 | [singlePhase/pitzDaily](https://exasim-project.com/neofoam_tutorials/single_phase/pitz_daily.html) | turbulent backward-facing step, against simpleFoam |
 
+## Examples
+
+Production-size runs rendered to video, without reference data
+([examples/](examples/README.md)): `pixi run example examples/NAME [--smoke]`.
+
+| Example | What it shows |
+|---|---|
+| [damBreakWithObstacle](examples/damBreakWithObstacle/) | a water column hits a cube in a closed box, 2M cells on the GPU |
+| [tankerBraking](examples/tankerBraking/) | a half-full road tanker brakes at 0.5 g, snappyHexMesh cylinder |
+
 ## Use
 
 Requires [pixi](https://pixi.sh), OpenFOAM-v2406 (for NeoFOAM's pybFoam) and a NeoFOAM
@@ -53,6 +63,7 @@ Details: [Install](https://exasim-project.com/neofoam_tutorials/getting_started.
 
 ```
 benchmarks/<category>/<name>/   benchmark.yaml, case/, plots.py, reference/*.csv
+examples/<name>/                case/, smoke, render.py: a showcase run and its video
 src/neofoam_tutorials/          the suite (sweep, collect, change flag, plots) and NeoFOAM plugins
 test/                           unit tests of src/
 doc/                            the documentation and its results snapshot (_generated/)

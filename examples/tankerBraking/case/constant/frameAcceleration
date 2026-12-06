@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      frameAcceleration;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// The truck's acceleration in the road frame; the liquid sees g - acceleration.
+// It brakes at 0.5 g (4.905 m/s^2) for 2 s, with 0.2 s ramps, then stands still.
+acceleration    table
+(
+    (0.0    (0      0 0))
+    (0.2    (-4.905 0 0))
+    (2.0    (-4.905 0 0))
+    (2.2    (0      0 0))
+    (100    (0      0 0))
+);
+
+// ************************************************************************* //

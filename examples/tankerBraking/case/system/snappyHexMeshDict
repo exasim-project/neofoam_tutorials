@@ -1,0 +1,85 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#includeEtc "caseDicts/mesh/generation/snappyHexMeshDict.cfg"
+
+castellatedMesh on;
+snap            on;
+addLayers       off;
+
+geometry
+{
+    // The tank: a horizontal cylinder along x (the driving direction), D 2 m, L 6 m
+    tank
+    {
+        type    searchableCylinder;
+        point1  (0 0 0);
+        point2  (6 0 0);
+        radius  1;
+    }
+}
+
+castellatedMeshControls
+{
+    features
+    (
+    );
+
+    refinementSurfaces
+    {
+        tank
+        {
+            level (1 1);
+            patchInfo { type wall; }
+        }
+    }
+
+    refinementRegions
+    {
+    }
+
+    locationInMesh (3.01 0.01 0.01);
+}
+
+snapControls
+{
+    // the sharp rim between the shell and the end caps
+    explicitFeatureSnap    false;
+    implicitFeatureSnap    true;
+}
+
+addLayersControls
+{
+    layers
+    {
+    }
+    relativeSizes       true;
+    expansionRatio      1.2;
+    finalLayerThickness 0.5;
+    minThickness        1e-3;
+}
+
+meshQualityControls
+{
+}
+
+writeFlags
+(
+);
+
+mergeTolerance 1e-6;
+
+// ************************************************************************* //

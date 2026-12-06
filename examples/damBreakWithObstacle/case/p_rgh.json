@@ -1,0 +1,37 @@
+{
+    "type": "solver::Cg",
+    "preconditioner": {
+        "type": "solver::Multigrid",
+        "value_type": "float32",
+        "max_levels": 10,
+        "min_coarse_rows": 64,
+        "cycle": "v",
+        "mg_level": [{
+            "type": "neon::MergedPgm",
+            "merge_levels": 2,
+            "deterministic": false,
+            "skip_sorting": true,
+            "scale_correction": true
+        }],
+        "pre_smoother": {
+            "type": "solver::Ir",
+            "value_type": "float32",
+            "solver": {"type": "preconditioner::Jacobi", "max_block_size": 1},
+            "relaxation_factor": 0.9,
+            "criteria": [{"type": "Iteration", "max_iters": 1}]
+        },
+        "coarsest_solver": {
+            "type": "solver::Ir",
+            "value_type": "float32",
+            "solver": {"type": "preconditioner::Jacobi", "max_block_size": 1},
+            "relaxation_factor": 0.9,
+            "criteria": [{"type": "Iteration", "max_iters": 4}]
+        },
+        "default_initial_guess": "zero",
+        "criteria": [{"type": "Iteration", "max_iters": 1}]
+    },
+    "criteria": [
+        {"type": "Iteration", "max_iters": 1000},
+        {"type": "ResidualNorm", "baseline": "initial_resnorm", "reduction_factor": 0.05}
+    ]
+}
