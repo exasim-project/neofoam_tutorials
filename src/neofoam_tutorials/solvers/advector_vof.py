@@ -106,6 +106,17 @@ for _config in (
 # (the contribution is registered by create_init, which imports the NeoN models).
 advectorVoFTimeStep = Model("advectorVoFTimeStep").labeled("Fixed time step (alpha Courant)")
 advectorVoFTimeStep.config(ControlDictConfig)
+#: setDeltaT.H's guard against a zero Courant number
+_SMALL = 1e-15
+
+
+def _courant_limit(alpha1: Any, phi: Any, deltaT: float, cfg: ControlDictConfig) -> float:
+    """setDeltaT.H's undamped target step from the flow and interface Courant numbers."""
+    from neofoam import neofoam_bindings as nfb
+
+    co_num, alpha_co_num = (float(c) for c in nfb.courant_numbers(alpha1, phi, float(deltaT)))
+    factor = min(cfg.maxCo / (co_num + _SMALL), cfg.maxAlphaCo / (alpha_co_num + _SMALL))
+    return float(factor * float(deltaT))
 
 
 def _runtime_steps(argv: list[str]) -> list[InitStep]:
@@ -136,16 +147,15 @@ def create_init() -> StagedInitRunner:
     from neofoam.postprocess import postProcess
     from neofoam.solver.incompressibleFluidNeoN.models.field_writer import fieldWriter
     from neofoam.solver.incompressibleFluidNeoN.models.solution_loop import (
-        neon_loop_backend_steps,
+        loop_backend_steps,
         solutionLoop,
     )
     from neofoam.solver.incompressibleVoFNeoN.models.alpha_advection import advectionModelNeoN
     from neofoam.solver.incompressibleVoFNeoN.models.field_writer import (
         neon_vof_writer_backend_steps,
     )
-    from neofoam.solver.incompressibleVoFNeoN.models.time_step import courant_limit
 
-    advectorVoFTimeStep.contributes(initialTimeStepConstraint)(courant_limit)
+    advectorVoFTimeStep.contributes(initialTimeStepConstraint)(_courant_limit)
 
     spec_builder = StagedInitSpec.build("advectorVoF")
     case = Path(".")
@@ -178,7 +188,7 @@ def create_init() -> StagedInitRunner:
                 ("post_process_model", post_model),
             ]
         )
-        builder.extend(neon_loop_backend_steps())
+        builder.extend(loop_backend_steps())
         builder.extend(neon_vof_writer_backend_steps())
         # the prescribed velocity (the pimple member reads it in incompressibleVoFNeoN)
         builder.add(
@@ -188,8 +198,8 @@ def create_init() -> StagedInitRunner:
                 depends_on=["_neon_runtime"],
             )
         )
-        builder.add_core_models([("alpha_advection", alpha_model)])
-        builder.extend(alpha_model.build_steps())
+        builder.add_model("alpha_advection", alpha_model)
+        builder.extend(alpha_model.spec.build_steps())
         for optional_model in optional_models:
             builder.add_model(optional_model.name, optional_model)
         builder.add(
@@ -246,7 +256,7 @@ def execution_graph(self: Any, ctx: Context) -> tuple[StepBuilder, Operations]:
     )
 
     alpha_model, loop_model, writer_model, post_model = self.state.core_models
-    alpha_ops = Operations(alpha_model.build_operations_for(alpha_model))
+    alpha_ops = Operations(alpha_model.operations)
     loop_ops = Operations(_runtime_of(loop_model).operations)
     writer_ops = Operations(_runtime_of(writer_model).operations)
     post_ops = Operations(_runtime_of(post_model).operations)

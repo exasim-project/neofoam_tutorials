@@ -1,0 +1,91 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    "alpha.water.*"
+    {
+        nAlphaCorr      2;
+        nAlphaSubCycles 1;
+        cAlpha          1;
+
+        MULESCorr       yes;
+        nLimiterIter    5;
+
+        // diagonal PBiCGStab as test_damBreak_comparison: NeoN maps smoothSolver to
+        // Ginkgo's Ir, OpenFOAM runs symGaussSeidel
+        solver          PBiCGStab;
+        preconditioner  diagonal;
+        tolerance       1e-8;
+        relTol          0;
+    }
+
+    "pcorr.*"
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-5;
+        relTol          0;
+    }
+
+    p_rgh
+    {
+        // Ginkgo CG with an fp32 AMG preconditioner (MergedPgm, skip_sorting, non-deterministic
+        // aggregation); the JSON holds the stopping criteria. The path is unquoted: NeoFOAM
+        // reads a quoted string as an empty token list
+        solver          Ginkgo;
+        configFile      p_rgh.json;
+        reuseSetup      true;
+    }
+
+    p_rghFinal
+    {
+        $p_rgh;
+        configFile      p_rghFinal.json;
+    }
+
+    U
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-06;
+        relTol          0;
+    }
+}
+
+PIMPLE
+{
+    momentumPredictor   no;
+    nOuterCorrectors    1;
+    nCorrectors         3;
+    nNonOrthogonalCorrectors 0;
+
+    // closed box (the open top of the tutorial is a wall): p is levelled to 1 bar in the
+    // top corner, which stays in the air
+    pRefPoint           (0.05 0.95 0.95);
+    pRefValue           1e5;
+}
+
+relaxationFactors
+{
+    equations
+    {
+        ".*" 1;
+    }
+}
+
+
+// ************************************************************************* //

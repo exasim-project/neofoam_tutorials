@@ -1,0 +1,7 @@
+# --smoke: foamDictionary edits of the copied case (file, entry, value), a 32^3 mesh and a
+# few steps on one core
+system/blockMeshDict  blocks          ( hex (0 1 2 3 4 5 6 7) (32 32 32) simpleGrading (1 1 1) )
+system/controlDict    endTime         0.01
+system/controlDict    writeInterval   0.005
+system/controlDict    executor        Serial
+system/controlDict    memPoolSize     1.0
