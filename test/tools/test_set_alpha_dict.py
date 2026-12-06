@@ -1,7 +1,8 @@
 """The level set of a ``setAlphaFieldDict``, positive inside the shape.
 
 The dicts are the benchmarks' own (read with foamlib, as the tool does); the points
-are on the axis, on the surface and outside, so the expected values are the distances.
+are on the axis, on the surface and outside, so the expected values are the distances;
+``atol`` is double-precision rounding of O(1) coordinates.
 """
 
 from __future__ import annotations

@@ -107,7 +107,7 @@ for _config in (
 advectorVoFTimeStep = Model("advectorVoFTimeStep").labeled("Fixed time step (alpha Courant)")
 advectorVoFTimeStep.config(ControlDictConfig)
 #: setDeltaT.H's guard against a zero Courant number
-SMALL = 1e-15
+_SMALL = 1e-15
 
 
 def _courant_limit(alpha1: Any, phi: Any, deltaT: float, cfg: ControlDictConfig) -> float:
@@ -115,7 +115,7 @@ def _courant_limit(alpha1: Any, phi: Any, deltaT: float, cfg: ControlDictConfig)
     from neofoam import neofoam_bindings as nfb
 
     co_num, alpha_co_num = (float(c) for c in nfb.courant_numbers(alpha1, phi, float(deltaT)))
-    factor = min(cfg.maxCo / (co_num + SMALL), cfg.maxAlphaCo / (alpha_co_num + SMALL))
+    factor = min(cfg.maxCo / (co_num + _SMALL), cfg.maxAlphaCo / (alpha_co_num + _SMALL))
     return float(factor * float(deltaT))
 
 

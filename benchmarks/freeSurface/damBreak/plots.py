@@ -1,11 +1,4 @@
-"""The dam break's plots: the surge front against the experiment and interFoam, deltaT.
-
-``front_<time_step>``: Martin & Moyce's front ``Z`` over ``T`` per mesh and executor, from
-collect's histories.csv, with the experiment's means (reference/martin_moyce.csv) and
-interFoam's front at the write times (reference/interfoam_front.csv, scaled as
-metrics.py does), the obstacle at Z = 2; ``deltaT``: the adaptive time step against
-interFoam's (reference/interfoam_time_steps.csv).
-"""
+"""The dam break's plots: the surge front against the experiment and interFoam, deltaT."""
 
 from pathlib import Path
 from typing import Any
@@ -24,6 +17,14 @@ INTERFOAM_LINES = {"x1": "k--", "x2": "k:"}
 
 
 def plot(results: pd.DataFrame, references: dict[str, pd.DataFrame], out: Path) -> None:
+    """Save the front and time-step plots of the collected histories to ``out``.
+
+    ``front_<time_step>``: Martin & Moyce's front ``Z`` over ``T`` per mesh and executor, from
+    collect's histories.csv, with the experiment's means (reference/martin_moyce.csv) and
+    interFoam's front at the write times (reference/interfoam_front.csv, scaled as
+    metrics.py does), the obstacle at Z = 2; ``deltaT``: the adaptive time step against
+    interFoam's (reference/interfoam_time_steps.csv).
+    """
     history = histories()
     for time_step, rows in history.groupby("time_step"):
         save(_front(rows, time_step, references), out / f"front_{time_step}")

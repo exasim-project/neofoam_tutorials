@@ -36,7 +36,7 @@ from neofoam.postprocess import InternalDataSet, Source
 from pydantic import PrivateAttr
 
 from ..cut_cell import SMALL, exact_alpha
-from ..foam import PolyMesh, read_internal_field
+from ..foam import Array, PolyMesh, read_internal_field
 from ..shapes import Cylinder, Sphere
 from ._host import HostCells, internal_values
 
@@ -74,7 +74,7 @@ class ShapeError(Source):  # type: ignore[misc]
         alpha = internal_values(ctx.fields[self.field])
         return InternalDataSet(name="shapeError", field=np.abs(alpha - exact), geometry=cells)
 
-    def _shape(self, origin: Any) -> Cylinder | Sphere:
+    def _shape(self, origin: Array) -> Cylinder | Sphere:
         centre = (float(origin[0]), float(origin[1]), float(origin[2]))
         if self.function_type == "sphere":
             return Sphere(origin=centre, radius=self.radius)

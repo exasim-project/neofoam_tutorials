@@ -1,7 +1,8 @@
 """The ``phaseExtent`` postProcess node on a host dataset.
 
 Four cells in a row along x; the node's values feed ``max``, so the test checks the
-values it hands on: the x of the cells inside the phase, the smallest x elsewhere.
+values it hands on: the x of the cells inside the phase, the smallest x elsewhere. The
+node copies coordinates, so the values are compared exactly.
 """
 
 from __future__ import annotations
@@ -25,4 +26,4 @@ def test_phase_extent_is_the_coordinate_inside_the_phase() -> None:
 
     extent = node.compute(_row([1.0, 0.9, 0.4, 0.0])).field
 
-    np.testing.assert_array_equal(extent, [0.5, 1.5, 0.5, 0.5])
+    np.testing.assert_array_equal(extent, [0.5, 1.5, 0.5, 0.5], err_msg="phaseExtent, 4-cell row")
