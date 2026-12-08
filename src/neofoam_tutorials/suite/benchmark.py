@@ -30,6 +30,9 @@ BENCHMARK_SMK = Path(__file__).with_name("benchmark.smk")
 #: NeoFOAM's sweep rules a benchmark runs: the mesh once per mesh variant, then per case
 #: setup (configs, mesh copy, the case-level preprocess tools) and solve
 RULES = ("all", "setup_mesh", "blockMesh", "setup", "solve")
+#: NeoFOAM's mesh rules after blockMesh, run once per mesh variant when the case's
+#: ``system/preprocess.yaml`` lists the tool (e.g. snappyHexMesh around a geometry)
+MESH_TOOLS = ("snappyHexMesh", "checkMesh")
 #: NeoFOAM's mesh dimension: the results are grouped by every other dimension
 MESH = "mesh"
 
@@ -45,6 +48,14 @@ def name(folder: Path) -> str:
         return folder.resolve().relative_to(BENCHMARKS).as_posix()
     except ValueError:
         return folder.name
+
+
+def rules(folder: Path) -> list[str]:
+    """:data:`RULES` and the :data:`MESH_TOOLS` the case's ``preprocess.yaml`` lists."""
+    preprocess = folder / "case" / "system" / "preprocess.yaml"
+    spec = yaml.safe_load(preprocess.read_text()) if preprocess.is_file() else None
+    tools = {tool["tool"] for tool in (spec or {}).get("tools", [])}
+    return [*RULES, *(tool for tool in MESH_TOOLS if tool in tools)]
 
 
 def dimensions(
@@ -73,7 +84,7 @@ def export(folder: Path, workdir: Path, smoke: bool = False, methods: Sequence[s
         solver_name=spec["solver"],
         base_case=folder.resolve() / "case",
         classes=config_classes_by_name(resolve_solver(spec["solver"])),
-        enabled=list(RULES),
+        enabled=rules(folder),
         merge=bool(spec.get("merge", False)),
         includes=[BENCHMARK_SMK],
         targets=["report.md"],

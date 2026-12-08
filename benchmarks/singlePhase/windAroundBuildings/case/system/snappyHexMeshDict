@@ -1,0 +1,145 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+
+// expanded from OpenFOAM's tutorial dict (#includeEtc snappyHexMeshDict.cfg and the case's
+// meshQualityDict): NeoFOAM stages only some system dicts and runs snappyHexMesh in-process
+// without $FOAM_CASE, so the dict carries every entry itself
+
+
+castellatedMesh on;
+
+snap            on;
+
+addLayers       off;
+
+castellatedMeshControls
+{
+    maxLocalCells   100000;
+    maxGlobalCells  100000000;
+    minRefinementCells 10;
+    maxLoadUnbalance 0.1;
+    nCellsBetweenLevels 3;
+    resolveFeatureAngle 30;
+    allowFreeStandingZoneFaces true;
+    features        ( );
+    refinementSurfaces
+    {
+        buildings
+        {
+            level           ( 3 3 );
+            patchInfo
+            {
+                type            wall;
+            }
+        }
+    }
+    refinementRegions
+    {
+        refinementBox
+        {
+            mode            inside;
+            levels          ( ( 1e+15 2 ) );
+        }
+    }
+    locationInMesh  ( 1 1 1 );
+}
+
+snapControls
+{
+    nSmoothPatch    3;
+    tolerance       2;
+    nSolveIter      100;
+    nRelaxIter      5;
+    nFeatureSnapIter 10;
+    explicitFeatureSnap false;
+    multiRegionFeatureSnap false;
+    implicitFeatureSnap true;
+}
+
+addLayersControls
+{
+    featureAngle    100;
+    slipFeatureAngle 30;
+    nLayerIter      50;
+    nRelaxedIter    20;
+    nRelaxIter      5;
+    nGrow           0;
+    nSmoothSurfaceNormals 1;
+    nSmoothNormals  3;
+    nSmoothThickness 10;
+    maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.3;
+    minMedialAxisAngle 90;
+    nMedialAxisIter 10;
+    nBufferCellsNoExtrude 0;
+    additionalReporting false;
+    layers
+    {
+        "CAD.*"
+        {
+            nSurfaceLayers  2;
+        }
+    }
+    relativeSizes   true;
+    expansionRatio  1.2;
+    finalLayerThickness 0.5;
+    minThickness    0.001;
+}
+
+meshQualityControls
+{
+    maxNonOrtho     65;
+    maxBoundarySkewness 20;
+    maxInternalSkewness 4;
+    maxConcave      80;
+    minVol          1e-13;
+    minTetQuality   1e-15;
+    minArea         -1;
+    minTwist        0.02;
+    minDeterminant  0.001;
+    minFaceWeight   0.05;
+    minVolRatio     0.01;
+    minTriangleTwist -1;
+    nSmoothScale    4;
+    errorReduction  0.75;
+    relaxed
+    {
+        maxNonOrtho     75;
+    }
+}
+
+debug           0;
+
+mergeTolerance  1e-06;
+
+geometry
+{
+    buildings.obj
+    {
+        type            triSurfaceMesh;
+        name            buildings;
+    }
+    refinementBox
+    {
+        type            box;
+        min             ( 0 0 0 );
+        max             ( 250 180 90 );
+    }
+}
+
+writeFlags      ( noRefinement );
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// ************************************************************************* //

@@ -32,13 +32,13 @@ written to ``postProcessing/profiles.csv`` (``x_h, y, Ux``) for the plots.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from foamlib import FoamFile
 
+from neofoam_tutorials import solver_log
 from neofoam_tutorials.foam import PolyMesh, read_internal_field
 from neofoam_tutorials.suite.workflow import time_directories
 
@@ -50,30 +50,15 @@ U_INLET = 10.0
 #: the tutorial's residualControl (initial residuals)
 TOLERANCE = {"Ux": 1e-3, "Uy": 1e-3, "p": 1e-2, "k": 1e-3, "epsilon": 1e-3}
 OPENFOAM_PROFILES = Path(__file__).with_name("reference") / "openfoam_profiles.csv"
-SOLVING = re.compile(r"Solving for (\w+), Initial residual = ([^,]+)")
-CLOCK = re.compile(r"ClockTime = (\S+) s")
 
 
 def residuals(log: Path) -> pd.DataFrame:
     """One row per SIMPLE iteration: the initial residuals and the clock time."""
-    rows: list[dict[str, float]] = []
-    for line in log.read_text().splitlines():
-        solving = SOLVING.search(line)
-        if solving:
-            if solving.group(1) == "Ux":
-                rows.append({"Time": len(rows) + 1.0})
-            if rows:
-                rows[-1][f"{solving.group(1)}_res"] = float(solving.group(2))
-        clock = CLOCK.search(line)
-        if clock and rows:
-            rows[-1]["clock_s"] = float(clock.group(1))
-    table = pd.DataFrame(rows)
-    return table[["Time", *(f"{f}_res" for f in TOLERANCE), "clock_s"]]
+    return solver_log.residuals(log, list(TOLERANCE))
 
 
 def converged_at(table: pd.DataFrame) -> float:
-    met = np.all([table[f"{f}_res"] < tol for f, tol in TOLERANCE.items()], axis=0)
-    return float(table["Time"][met].iloc[0]) if met.any() else float("nan")
+    return solver_log.converged_at(table, TOLERANCE)
 
 
 def lower_wall(case: Path, mesh: PolyMesh) -> tuple[np.ndarray, np.ndarray]:

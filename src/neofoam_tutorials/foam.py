@@ -87,7 +87,9 @@ class PolyMesh:
 
     @property
     def n_cells(self) -> int:
-        return int(self.owner.max()) + 1
+        # a cell surrounded by internal faces of lower-numbered cells (snappyHexMesh makes
+        # them) is only ever a neighbour, so the owners alone can miss the last cell
+        return int(max(self.owner.max(), self.neighbour.max(initial=-1))) + 1
 
     @property
     def n_internal_faces(self) -> int:

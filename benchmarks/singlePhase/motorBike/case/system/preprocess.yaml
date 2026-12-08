@@ -1,0 +1,10 @@
+# blockMesh's background mesh, then snappyHexMesh (with one prism layer) around
+# constant/triSurface/motorBike.obj.gz, once per mesh variant; checkMesh reports the mesh
+# quality in log.checkMesh without failing the variant
+tools:
+  - tool: blockMesh
+  - tool: snappyHexMesh
+    depends_on: [blockMesh]
+  - tool: checkMesh
+    depends_on: [snappyHexMesh]
+    fail_on_error: false
