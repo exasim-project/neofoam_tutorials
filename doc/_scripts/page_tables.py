@@ -33,12 +33,24 @@ def _cells(payload: Payloads) -> list[int]:
     return [c for c in cells if c != 1] or [1]
 
 
+def _snappy_levels(payload: Payloads) -> str:
+    """A snappyHexMesh variant's refinement levels, or the case's own mesh when it sets none."""
+    controls = payload.get("snappy_hex_mesh_dict_config", {}).get("castellatedMeshControls", {})
+    surfaces = [f"surface {s['level']}" for s in controls.get("refinementSurfaces", {}).values()]
+    regions = [f"box {r['levels']}" for r in controls.get("refinementRegions", {}).values()]
+    return ", ".join([*surfaces, *regions]) or "the case's"
+
+
 def _mesh(payload: Payloads) -> str:
+    if "block_mesh_dict_config" not in payload:
+        return _snappy_levels(payload)
     cells = _cells(payload)
     return str(cells[0]) if len(set(cells)) == 1 else " × ".join(map(str, cells))
 
 
 def _mesh_meaning(variants: dict[str, Payloads]) -> str:
+    if any("block_mesh_dict_config" not in p for p in variants.values()):
+        return "snappyHexMesh refinement levels (``snappyHexMeshDict``)"
     square = all(len(set(_cells(p))) == 1 for p in variants.values())
     dim = len(_cells(next(iter(variants.values()))))
     if square:
@@ -88,6 +100,15 @@ NOTES: dict[str, dict[str, str]] = {
     "singlePhase/pitzDaily": {
         "mesh": "shown: the first of five blocks; ``tutorial`` is OpenFOAM's mesh (12 225 "
         "cells), ``coarse`` halves every block (3 122 cells)"
+    },
+    "singlePhase/windAroundBuildings": {
+        "mesh": "the background mesh snappyHexMesh refines around the buildings; "
+        "``tutorial`` is OpenFOAM's (185 279 cells), ``coarse`` about halves it per "
+        "direction (34 100 cells)"
+    },
+    "singlePhase/motorBike": {
+        "mesh": "``tutorial`` is OpenFOAM's mesh (351 398 cells), ``coarse`` one level less "
+        "on the bike and in the refinement box (66 123 cells)"
     },
 }
 
@@ -152,6 +173,8 @@ KEY = {
     "acceleration/tiltedBox": ["maxU_10ms", "maxU_max", "p_err_max", "p_err_mean"],
     "singlePhase/cavity": ["u_L2", "u_Linf", "v_L2", "v_Linf", "dU", "steps"],
     "singlePhase/pitzDaily": ["nCells", "x_r_h", "Umin_xh1", "Umin_xh3", "Umin_xh5"],
+    "singlePhase/windAroundBuildings": ["nCells", "U_ped", "U_wake", "profile_err"],
+    "singlePhase/motorBike": ["nCells", "Cd", "Cl", "Cd_p", "Cd_v"],
 }
 
 #: results.csv column -> readable header
@@ -185,6 +208,13 @@ HEADERS = {
     "Umin_xh1": "min Ux/U, x/h = 1",
     "Umin_xh3": "x/h = 3",
     "Umin_xh5": "x/h = 5",
+    "U_ped": "\\|U\\|/U_inlet, pedestrian",
+    "U_wake": "\\|U\\|/U_inlet, wake",
+    "profile_err": "profile error vs OpenFOAM",
+    "Cd": "Cd",
+    "Cl": "Cl",
+    "Cd_p": "Cd pressure",
+    "Cd_v": "Cd viscous",
 }
 
 EXECUTOR, BASE, WALL = "executor", "Serial", "wall_s"
