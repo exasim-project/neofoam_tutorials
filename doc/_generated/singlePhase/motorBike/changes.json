@@ -1,0 +1,18 @@
+{
+  "changes": [
+    {
+      "case": "coarse_Serial",
+      "column": "",
+      "kind": "new",
+      "old": null,
+      "new": null
+    },
+    {
+      "case": "tutorial_Serial",
+      "column": "",
+      "kind": "new",
+      "old": null,
+      "new": null
+    }
+  ]
+}
