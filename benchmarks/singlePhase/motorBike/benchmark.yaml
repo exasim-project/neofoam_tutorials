@@ -1,0 +1,53 @@
+# motorBike: OpenFOAM's simpleFoam tutorial (incompressible/simpleFoam/motorBike), the
+# external aerodynamics of a motorbike and rider (constant/triSurface/motorBike.obj.gz,
+# from OpenFOAM's tutorials/resources/geometry) at U = 20 m/s, nu = 1.5e-5, k-omega SST
+# with wall functions, SIMPLEC (consistent yes), 500 iterations. As the tutorial but:
+# started from the uniform inflow (no potentialFoam), the mesh snapped with implicit
+# feature snapping (no surfaceFeatureExtract tool), serial meshing. The drag and lift
+# coefficients are compared with OpenFOAM-v2406 simpleFoam on the same case and meshes
+# (reference/openfoam.csv: metrics.py on OpenFOAM's run, stored; OpenFOAM's forceCoeffs
+# function object agrees, see metrics.py). Swept over mesh x executor.
+# NeoFOAM's incompressibleFluidNeoN (solvers/fluid_neon.py: without the sweep's
+# --no-preprocess)
+solver: incompressibleFluidNeoNSweep
+# each payload is laid over the base case's config (case/)
+merge: true
+# NeoFOAM's params.yaml: dimension -> variant -> config payloads
+dimensions:
+  # tutorial: OpenFOAM's mesh (background (20 8 8), the bike's surface level (5 6), the
+  # refinementBox level 4). coarse: one level less on the bike and in the box, about a
+  # quarter of the cells; a coarser background alone does not work (no background edge
+  # would cut the bike, no cell centre would lie in the refinementBox)
+  mesh:
+    coarse:
+      snappy_hex_mesh_dict_config:
+        castellatedMeshControls:
+          refinementSurfaces: {motorBike: {level: "(4 5)"}}
+          refinementRegions: {refinementBox: {levels: "((1e15 3))"}}
+    tutorial: {}
+  neo_n_control_config:
+    Serial: {executor: Serial}
+    CPU: {executor: CPU}
+    GPU: {executor: GPU}
+# --smoke keeps these variants
+smoke:
+  mesh: [coarse]
+  neo_n_control_config: [Serial]
+# per case, after the solve: metrics.py's table (a row per iteration; the fields written
+# every 100) as postProcessing/metrics.dat, then the time directories but 0 and the last
+# removed. Not NeoFOAM's postProcess: the residuals come from the log (NeoN's Ginkgo
+# solves fill no solverPerformanceDict), and the forces integrate p and the wall shear
+# over the bike's patches (its patch source cannot sample a NeoN field)
+metrics: {script: metrics.py, prune: true}
+# results.csv: one row per case, a column per dimension (renamed here) holding the
+# variant name, then the last row (iteration 500) of the metrics table; histories.csv:
+# every row (the residuals per iteration, Cd and Cl per written iteration)
+collect:
+  tables:
+    - postProcessing/metrics.dat
+  history: true
+  columns:
+    mesh: mesh
+    neo_n_control_config: executor
+# the columns of report.md's results table
+report: [nCells, Cd, Cl, Cd_p, Cd_v, iterations, wall_s]
