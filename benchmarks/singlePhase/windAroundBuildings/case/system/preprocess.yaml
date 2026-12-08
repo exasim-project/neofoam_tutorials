@@ -1,0 +1,11 @@
+# blockMesh's background mesh, then snappyHexMesh around constant/triSurface/buildings.obj.gz,
+# once per mesh variant; checkMesh reports the mesh quality in log.checkMesh without failing
+# the variant (snappy leaves a few highly skewed faces at the building edges, as in
+# OpenFOAM's tutorial)
+tools:
+  - tool: blockMesh
+  - tool: snappyHexMesh
+    depends_on: [blockMesh]
+  - tool: checkMesh
+    depends_on: [snappyHexMesh]
+    fail_on_error: false
