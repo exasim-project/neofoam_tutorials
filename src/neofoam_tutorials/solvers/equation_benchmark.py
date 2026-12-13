@@ -12,18 +12,74 @@ from typing import Any
 
 import neon._neon as nn
 import numpy as np
+import pybFoam as pyf
+from neofoam import neofoam_bindings as nfb
+from pybFoam import fvm
 
 from neofoam_tutorials.solvers.block_inputs import (
-    assemble_k,
-    assemble_k_openfoam,
     assemble_momentum,
     assemble_momentum_openfoam,
-    assemble_omega,
-    assemble_omega_openfoam,
     assemble_pressure,
     assemble_pressure_openfoam,
 )
 from neofoam_tutorials.solvers.building_blocks import Block, run
+
+#: coefficients of the k-omega SST model
+BETA_STAR, BETA, GAMMA = 0.09, 0.075, 5 / 9
+
+
+def _assemble_k(s: Any) -> Any:
+    equation = nfb.PDESolverScalar(
+        nn.imp.ddt(s.k)
+        + nn.imp.div(s.phi, s.k)
+        - nn.imp.laplacian(s.nutf, s.k)
+        - nn.exp.source(s.k_production)
+        + nn.imp.susp((2 / 3) * s.rate, s.k)
+        + nn.imp.source(BETA_STAR * s.omega, s.k),
+        s.k,
+        s.rt,
+    )
+    equation.assemble()
+    return equation
+
+
+def _assemble_k_openfoam(s: Any) -> Any:
+    return pyf.fvScalarMatrix(
+        fvm.ddt(s.k)
+        + fvm.div(s.phi, s.k)
+        - fvm.laplacian(s.nutf, s.k)
+        + fvm.SuSp((2 / 3) * s.rate, s.k)
+        + fvm.Sp(BETA_STAR * s.omega, s.k)
+        == s.k_production
+    )
+
+
+def _assemble_omega(s: Any) -> Any:
+    equation = nfb.PDESolverScalar(
+        nn.imp.ddt(s.omega)
+        + nn.imp.div(s.phi, s.omega)
+        - nn.imp.laplacian(s.nutf, s.omega)
+        - nn.exp.source(s.omega_production)
+        + nn.imp.susp((2 / 3 * GAMMA) * s.rate, s.omega)
+        + nn.imp.source(BETA * s.omega, s.omega)
+        + nn.imp.susp(-1.0 * s.rate, s.omega),
+        s.omega,
+        s.rt,
+    )
+    equation.assemble()
+    return equation
+
+
+def _assemble_omega_openfoam(s: Any) -> Any:
+    return pyf.fvScalarMatrix(
+        fvm.ddt(s.omega)
+        + fvm.div(s.phi, s.omega)
+        - fvm.laplacian(s.nutf, s.omega)
+        + fvm.SuSp((2 / 3 * GAMMA) * s.rate, s.omega)
+        + fvm.Sp(BETA * s.omega, s.omega)
+        + fvm.SuSp(-1.0 * s.rate, s.omega)
+        == s.omega_production
+    )
 
 
 def _residual(s: Any, equation: Any, field: Any) -> Any:
@@ -44,31 +100,27 @@ def _residual(s: Any, equation: Any, field: Any) -> Any:
     return (diagonal * values.T).T - rest
 
 
-def _pressure_residual(s: Any, equation: Any) -> Any:
-    return _residual(s, equation, s.p)
-
-
-def _momentum_residual(s: Any, equation: Any) -> Any:
-    return _residual(s, equation, s.U)
-
-
-def _k_residual(s: Any, equation: Any) -> Any:
-    return _residual(s, equation, s.k)
-
-
-def _omega_residual(s: Any, equation: Any) -> Any:
-    return _residual(s, equation, s.omega)
-
-
 BLOCKS = {
     "pressure": Block(
-        neon=assemble_pressure, openfoam=assemble_pressure_openfoam, values=_pressure_residual
+        neon=assemble_pressure,
+        openfoam=assemble_pressure_openfoam,
+        values=lambda s, equation: _residual(s, equation, s.p),
     ),
     "momentum": Block(
-        neon=assemble_momentum, openfoam=assemble_momentum_openfoam, values=_momentum_residual
+        neon=assemble_momentum,
+        openfoam=assemble_momentum_openfoam,
+        values=lambda s, equation: _residual(s, equation, s.U),
     ),
-    "k": Block(neon=assemble_k, openfoam=assemble_k_openfoam, values=_k_residual),
-    "omega": Block(neon=assemble_omega, openfoam=assemble_omega_openfoam, values=_omega_residual),
+    "k": Block(
+        neon=_assemble_k,
+        openfoam=_assemble_k_openfoam,
+        values=lambda s, equation: _residual(s, equation, s.k),
+    ),
+    "omega": Block(
+        neon=_assemble_omega,
+        openfoam=_assemble_omega_openfoam,
+        values=lambda s, equation: _residual(s, equation, s.omega),
+    ),
 }
 
 if __name__ == "__main__":

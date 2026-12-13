@@ -24,8 +24,6 @@ BACKENDS = {
 }
 #: above the round-off of the operators
 TOLERANCE = 1e-6
-#: works on the boundary only: cells per second say nothing
-BOUNDARY = "constrain HbyA"
 #: the operators with an own colour in the stacked bars
 COLOURS = 4
 #: the axis of the speed charts ends at 10^4 million cells per second
@@ -40,7 +38,6 @@ def read_topic(topic: str) -> pd.DataFrame:
     if not wrong.empty:
         raise ValueError(f"not OpenFOAM's result:\n{wrong[['block', 'mesh', 'backend']]}")
     results["cells"] = results["mesh"].str.removeprefix("n").astype(int) ** 3
-    results["calls"] = results["calls"].astype(int)
     results["block"] = results["block"].str.replace("_", " ")
     return results[["block", "cells", "backend", "seconds", "calls"]]
 
@@ -75,6 +72,12 @@ def mesh_speeds(results: pd.DataFrame) -> pd.DataFrame:
     return speeds.pivot(index=["block", "backend"], columns="cells", values="speed")
 
 
+def _legend(labels: dict[str, str]) -> str:
+    """The colours; *labels*: CSS class (without ``nf-``) to text."""
+    entries = (f'<span><i class="nf-{key}"></i>{label}</span>' for key, label in labels.items())
+    return f"<div class=nf-legend>{''.join(entries)}</div>"
+
+
 def _bar(parts: pd.Series, longest: float) -> str:
     """The segments of one stacked bar; *longest* is the time of the full width."""
     return "".join(
@@ -99,13 +102,8 @@ def time_chart(times: pd.DataFrame) -> str:
         f"<small>NeoN GPU, {zoom}× enlarged</small><div class=nf-bar>"
         f"{_bar(parts['GPU'], 1.25 * totals.max() / zoom)}</div>"
     )
-    legend = "".join(
-        f'<span><i class="nf-s{i}"></i>{name}</span>' for i, name in enumerate(parts.index)
-    )
-    return (
-        f"<div class=nf-chart><div class=nf-legend>{legend}</div>"
-        f"<div class=nf-grid>{''.join(rows)}</div></div>\n"
-    )
+    legend = _legend({f"s{i}": name for i, name in enumerate(parts.index)})
+    return f"<div class=nf-chart>{legend}<div class=nf-grid>{''.join(rows)}</div></div>\n"
 
 
 def _position(speed: float) -> float:
@@ -119,12 +117,6 @@ def _number(speed: float) -> str:
 
 def _mesh_name(cells: int) -> str:
     return f"{round(cells ** (1 / 3))}³"
-
-
-def _legend() -> str:
-    return "".join(
-        f'<span><i class="nf-{backend}"></i>{label}</span>' for backend, label in BACKENDS.items()
-    )
 
 
 def _range_bar(backend: str, speeds: pd.Series) -> str:
@@ -153,7 +145,7 @@ def range_chart(speeds: pd.DataFrame, names: list[str]) -> str:
     )
     smallest, largest = (_mesh_name(n) for n in (speeds.columns[0], speeds.columns[-1]))
     return (
-        f"<div class=nf-chart><div class=nf-legend>{_legend()}</div><div class=nf-legend>"
+        f"<div class=nf-chart>{_legend(BACKENDS)}<div class=nf-legend>"
         f"<span><s></s>smallest mesh ({smallest})</span>"
         f"<span><s class=nf-last></s>largest mesh ({largest}), also the bar and the number</span>"
         f"<span><u></u>slowest to fastest mesh</span></div><div class=nf-grid>"
@@ -163,70 +155,58 @@ def range_chart(speeds: pd.DataFrame, names: list[str]) -> str:
 
 def line_chart(speeds: pd.DataFrame) -> str:
     """The speed over the mesh size, a line per backend; *speeds*: backends x cells."""
-    left, right, top, bottom = 50, 590, 12, 192
-    columns = [
-        left + 30 + i * (right - left - 60) / (speeds.shape[1] - 1) for i in range(speeds.shape[1])
-    ]
-    lines = [
-        f'<line x1="{left}" x2="{right}" y1="{y}" y2="{y}"/>'
-        f'<text x="{left - 8}" y="{y + 4}" text-anchor="end">{10**i:,}</text>'
-        for i in range(DECADES)
-        for y in [bottom - i * (bottom - top) // (DECADES - 1)]
+    columns = [80 + 480 * i / (speeds.shape[1] - 1) for i in range(speeds.shape[1])]
+    lines = [  # a decade is 60 high
+        f'<line x1="50" x2="590" y1="{y}" y2="{y}"/>'
+        f'<text x="42" y="{y + 4}" text-anchor="end">{10**i:,}</text>'
+        for i, y in enumerate((192, 132, 72, 12))
     ]
     lines += [
-        f'<text x="{x:.0f}" y="{bottom + 20}" text-anchor="middle">{_mesh_name(cells)}</text>'
+        f'<text x="{x:.0f}" y="212" text-anchor="middle">{_mesh_name(cells)}</text>'
         for x, cells in zip(columns, speeds.columns, strict=True)
     ]
     free = float("inf")  # the numbers must not overlap: from the lowest line upwards
     for backend, row in speeds.loc[list(BACKENDS)].sort_values(speeds.columns[-1]).iterrows():
-        heights = [bottom - (bottom - top) * math.log10(v) / (DECADES - 1) for v in row]
-        points = list(zip(columns, heights, strict=True))
-        path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
-        lines.append(f'<g class="nf-{backend}"><polyline points="{path}"/>')
-        lines += [
+        heights = [192 - 60 * math.log10(speed) for speed in row]
+        path = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(columns, heights, strict=True))
+        circles = "".join(
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5">'
             f"<title>{BACKENDS[backend]}, {_mesh_name(cells)}: {_number(speed)}</title></circle>"
-            for (x, y), (cells, speed) in zip(points, row.items(), strict=True)
-        ]
-        free = min(points[-1][1], free - 14)
-        lines.append("</g>")
+            for x, y, (cells, speed) in zip(columns, heights, row.items(), strict=True)
+        )
+        free = min(heights[-1], free - 14)
         lines.append(
-            f'<text class=nf-value x="{right - 20}" y="{free + 4:.1f}">{_number(row.iloc[-1])}'
-            "</text>"
+            f'<g class="nf-{backend}"><polyline points="{path}"/>{circles}</g>'
+            f'<text class=nf-value x="570" y="{free + 4:.1f}">{_number(row.iloc[-1])}</text>'
         )
     return (
-        f"<div class=nf-chart><div class=nf-legend>{_legend()}</div>"
+        f"<div class=nf-chart>{_legend(BACKENDS)}"
         f'<svg viewBox="0 0 620 220">{"".join(lines)}</svg></div>\n'
     )
 
 
-def write(name: str, text: str) -> None:
-    """Write *text* to the snapshot."""
-    path = SNAPSHOT / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
-
-
 def main() -> None:
-    operators, equations = read_operators(), read_topic("equations")
-    fields = read_topic("fieldOperations")
-    for name, results in (
-        ("operators", operators),
-        ("equations", equations),
-        ("fieldOperations", fields),
-    ):
-        write(f"{name}.csv", results.to_csv(index=False, float_format="%.4g"))
+    equations, fields = read_topic("equations"), read_topic("fieldOperations")
+    operators = read_operators()
+    charts = {}
 
     times = time_steps(pd.concat([equations, fields])).sort_values("pybFoam", ascending=False)
     turbulence = {"k": "turbulence (k and ω)", "omega": "turbulence (k and ω)"}
     parts = times.rename(index=turbulence).groupby(level=0).sum()
-    write("time_step.html", time_chart(parts.sort_values("pybFoam", ascending=False)))
+    charts["time_step"] = time_chart(parts.sort_values("pybFoam", ascending=False))
     for equation, speeds in mesh_speeds(equations).groupby("block"):
-        write(f"{equation}.html", line_chart(speeds.droplevel("block")))
-    slowest = [name for name in times.index if name in set(fields["block"]) - {BOUNDARY}]
-    write("fieldOperations.html", range_chart(mesh_speeds(fields), slowest))
+        charts[equation] = line_chart(speeds.droplevel("block"))
+    # constrain HbyA works on the boundary only: cells per second say nothing
+    slowest = [name for name in times.index if name in set(fields["block"]) - {"constrain HbyA"}]
+    charts["fieldOperations"] = range_chart(mesh_speeds(fields), slowest)
     scalar = [title for title, _, _ in PANELS if not title.startswith("vector")]
-    write("operators.html", range_chart(mesh_speeds(operators), scalar))
+    charts["operators"] = range_chart(mesh_speeds(operators), scalar)
+
+    for name, chart in charts.items():
+        (SNAPSHOT / f"{name}.html").write_text(chart)
+    tables = {"operators": operators, "equations": equations, "fieldOperations": fields}
+    for name, results in tables.items():
+        results.to_csv(SNAPSHOT / f"{name}.csv", index=False, float_format="%.4g")
 
 
 if __name__ == "__main__":

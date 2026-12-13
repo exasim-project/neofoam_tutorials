@@ -17,6 +17,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple, Optional
 
+import neon._neon as nn
 import numpy as np
 from neofoam import neofoam_bindings as nfb
 
@@ -60,16 +61,13 @@ def run(blocks: dict[str, Block]) -> None:
         arrays = [_host_values(x) for x in (fields if isinstance(fields, tuple) else (fields,))]
         np.savez(folder / f"{name}.npz", *arrays)
     with (folder / "blocks.csv").open("w", newline="") as file:
-        columns = list(dict.fromkeys(key for row in rows for key in row))
-        writer = csv.DictWriter(file, columns, restval="")
+        writer = csv.DictWriter(file, rows[0])
         writer.writeheader()
         writer.writerows(rows)
 
 
 def _gpu_wait(runtime: Any) -> Callable[[], Any]:
     """A call that returns when all kernels are done: a copy to the host waits for them."""
-    import neon._neon as nn
-
     flag = nn.ScalarVector(runtime.executor, 1, 0.0)
     return lambda: flag.copy_to_host()
 

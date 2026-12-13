@@ -20,7 +20,6 @@ copyright = "2025, NeoFOAM authors"
 author = "NeoFOAM authors"
 
 extensions = [
-    "sphinx.ext.mathjax",
     "sphinxcontrib.mermaid",
 ]
 

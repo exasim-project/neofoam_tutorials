@@ -22,8 +22,6 @@ from neofoam.turbulence.stress import LinearViscousStress
 from pybFoam import fvc, fvm
 
 NU = 0.01
-#: coefficients of the k-omega SST model
-BETA_STAR, BETA, GAMMA = 0.09, 0.075, 5 / 9
 
 
 def velocity_and_pressure(centres: Any) -> tuple[Any, Any]:
@@ -35,14 +33,10 @@ def velocity_and_pressure(centres: Any) -> tuple[Any, Any]:
     return vortex.T, np.cos(x) * np.cos(y) * np.cos(z)
 
 
-def _write_fields(mesh: Any) -> tuple[Any, Any, Any, Any]:
+def _write_fields(mesh: Any) -> list[Any]:
     """OpenFOAM's U, p, k and omega, also written to the start time, where NeoN reads them."""
-    fields: tuple[Any, Any, Any, Any] = (
-        pyf.volVectorField.read_field(mesh, "U"),
-        pyf.volScalarField.read_field(mesh, "p"),
-        pyf.volScalarField.read_field(mesh, "k"),
-        pyf.volScalarField.read_field(mesh, "omega"),
-    )
+    fields: list[Any] = [pyf.volVectorField.read_field(mesh, "U")]
+    fields += [pyf.volScalarField.read_field(mesh, name) for name in ("p", "k", "omega")]
     velocity, pressure = velocity_and_pressure(np.asarray(mesh.C().internalField()))
     values = (velocity, pressure, 1 + pressure / 2, 2 - pressure)
     for field, cells in zip(fields, values, strict=True):
@@ -168,57 +162,3 @@ def assemble_pressure(s: Any) -> Any:
 
 def assemble_pressure_openfoam(s: Any) -> Any:
     return pyf.fvScalarMatrix(fvm.laplacian(s.rAUf, s.p) - fvc.div(s.phiHbyA))
-
-
-def assemble_k(s: Any) -> Any:
-    equation = nfb.PDESolverScalar(
-        nn.imp.ddt(s.k)
-        + nn.imp.div(s.phi, s.k)
-        - nn.imp.laplacian(s.nutf, s.k)
-        - nn.exp.source(s.k_production)
-        + nn.imp.susp((2 / 3) * s.rate, s.k)
-        + nn.imp.source(BETA_STAR * s.omega, s.k),
-        s.k,
-        s.rt,
-    )
-    equation.assemble()
-    return equation
-
-
-def assemble_k_openfoam(s: Any) -> Any:
-    return pyf.fvScalarMatrix(
-        fvm.ddt(s.k)
-        + fvm.div(s.phi, s.k)
-        - fvm.laplacian(s.nutf, s.k)
-        + fvm.SuSp((2 / 3) * s.rate, s.k)
-        + fvm.Sp(BETA_STAR * s.omega, s.k)
-        == s.k_production
-    )
-
-
-def assemble_omega(s: Any) -> Any:
-    equation = nfb.PDESolverScalar(
-        nn.imp.ddt(s.omega)
-        + nn.imp.div(s.phi, s.omega)
-        - nn.imp.laplacian(s.nutf, s.omega)
-        - nn.exp.source(s.omega_production)
-        + nn.imp.susp((2 / 3 * GAMMA) * s.rate, s.omega)
-        + nn.imp.source(BETA * s.omega, s.omega)
-        + nn.imp.susp(-1.0 * s.rate, s.omega),
-        s.omega,
-        s.rt,
-    )
-    equation.assemble()
-    return equation
-
-
-def assemble_omega_openfoam(s: Any) -> Any:
-    return pyf.fvScalarMatrix(
-        fvm.ddt(s.omega)
-        + fvm.div(s.phi, s.omega)
-        - fvm.laplacian(s.nutf, s.omega)
-        + fvm.SuSp((2 / 3 * GAMMA) * s.rate, s.omega)
-        + fvm.Sp(BETA * s.omega, s.omega)
-        + fvm.SuSp(-1.0 * s.rate, s.omega)
-        == s.omega_production
-    )

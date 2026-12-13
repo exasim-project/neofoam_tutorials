@@ -11,7 +11,6 @@
 import shutil
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -84,8 +83,7 @@ def gather(runs: Runs, table: Path) -> None:
 def _difference(reference: Path, values: Path) -> float:
     """The largest difference over the largest reference value, of all arrays in the files."""
     expected, actual = np.load(reference), np.load(values)
-    return max(_relative(expected[name], actual[name]) for name in expected.files)
-
-
-def _relative(expected: Any, actual: Any) -> float:
-    return float(np.abs(actual - expected).max() / np.abs(expected).max())
+    return max(
+        float(np.abs(actual[name] - expected[name]).max() / np.abs(expected[name]).max())
+        for name in expected.files
+    )

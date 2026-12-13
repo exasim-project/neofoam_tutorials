@@ -33,11 +33,6 @@ def _update_face_velocity_openfoam(s: Any) -> Any:
     return s.phi
 
 
-def _sum_local(_: Any, errors: tuple[float, float]) -> Any:
-    """The global error is only round-off."""
-    return np.array(errors[0])
-
-
 def _update_velocity(s: Any) -> Any:
     nfb.update_velocity(s.hByA, s.rAU, s.p, s.U, s.rt)
     return s.U
@@ -77,7 +72,8 @@ BLOCKS = {
     "continuity_error": Block(
         neon=lambda s: nfb.compute_continuity_error(s.phi, s.rt),
         openfoam=lambda s: pyf.computeContinuityErrors(s.phi),
-        values=_sum_local,
+        # the local error; the global one is only round-off
+        values=lambda _, errors: np.array(errors[0]),
     ),
     # last: it changes phi
     "update_face_velocity": Block(
