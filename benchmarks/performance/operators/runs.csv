@@ -1,0 +1,97 @@
+id,mesh,backend,div,divV,laplacian,grad,optimize
+linear_pybFoam_16,n16,pybFoam,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_Serial_16,n16,Serial,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_CPU_16,n16,CPU,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_GPU_16,n16,GPU,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_pybFoam_32,n32,pybFoam,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_Serial_32,n32,Serial,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_CPU_32,n32,CPU,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_GPU_32,n32,GPU,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_pybFoam_64,n64,pybFoam,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_Serial_64,n64,Serial,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_CPU_64,n64,CPU,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+linear_GPU_64,n64,GPU,Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false
+upwind_pybFoam_16,n16,pybFoam,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_Serial_16,n16,Serial,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_CPU_16,n16,CPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_GPU_16,n16,GPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_pybFoam_32,n32,pybFoam,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_Serial_32,n32,Serial,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_CPU_32,n32,CPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_GPU_32,n32,GPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_pybFoam_64,n64,pybFoam,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_Serial_64,n64,Serial,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_CPU_64,n64,CPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+upwind_GPU_64,n64,GPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false
+linearUpwind_pybFoam_16,n16,pybFoam,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_Serial_16,n16,Serial,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_CPU_16,n16,CPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_GPU_16,n16,GPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_pybFoam_32,n32,pybFoam,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_Serial_32,n32,Serial,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_CPU_32,n32,CPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_GPU_32,n32,GPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_pybFoam_64,n64,pybFoam,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_Serial_64,n64,Serial,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_CPU_64,n64,CPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+linearUpwind_GPU_64,n64,GPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_pybFoam_16,n16,pybFoam,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_Serial_16,n16,Serial,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_CPU_16,n16,CPU,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_GPU_16,n16,GPU,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_pybFoam_32,n32,pybFoam,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_Serial_32,n32,Serial,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_CPU_32,n32,CPU,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_GPU_32,n32,GPU,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_pybFoam_64,n64,pybFoam,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_Serial_64,n64,Serial,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_CPU_64,n64,CPU,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+limited_GPU_64,n64,GPU,Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false
+corrected_pybFoam_16,n16,pybFoam,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_Serial_16,n16,Serial,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_CPU_16,n16,CPU,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_GPU_16,n16,GPU,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_pybFoam_32,n32,pybFoam,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_Serial_32,n32,Serial,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_CPU_32,n32,CPU,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_GPU_32,n32,GPU,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_pybFoam_64,n64,pybFoam,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_Serial_64,n64,Serial,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_CPU_64,n64,CPU,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+corrected_GPU_64,n64,GPU,Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false
+cellLimited_pybFoam_16,n16,pybFoam,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_Serial_16,n16,Serial,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_CPU_16,n16,CPU,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_GPU_16,n16,GPU,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_pybFoam_32,n32,pybFoam,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_Serial_32,n32,Serial,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_CPU_32,n32,CPU,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_GPU_32,n32,GPU,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_pybFoam_64,n64,pybFoam,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_Serial_64,n64,Serial,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_CPU_64,n64,CPU,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+cellLimited_GPU_64,n64,GPU,Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false
+fusedUpwind_pybFoam_16,n16,pybFoam,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_Serial_16,n16,Serial,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_CPU_16,n16,CPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_GPU_16,n16,GPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_pybFoam_32,n32,pybFoam,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_Serial_32,n32,Serial,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_CPU_32,n32,CPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_GPU_32,n32,GPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_pybFoam_64,n64,pybFoam,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_Serial_64,n64,Serial,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_CPU_64,n64,CPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedUpwind_GPU_64,n64,GPU,Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_pybFoam_16,n16,pybFoam,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_Serial_16,n16,Serial,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_CPU_16,n16,CPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_GPU_16,n16,GPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_pybFoam_32,n32,pybFoam,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_Serial_32,n32,Serial,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_CPU_32,n32,CPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_GPU_32,n32,GPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_pybFoam_64,n64,pybFoam,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_Serial_64,n64,Serial,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_CPU_64,n64,CPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true
+fusedLinearUpwind_GPU_64,n64,GPU,Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true

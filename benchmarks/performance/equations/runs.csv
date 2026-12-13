@@ -1,0 +1,13 @@
+id,mesh,backend
+pybFoam_16,n16,pybFoam
+Serial_16,n16,Serial
+CPU_16,n16,CPU
+GPU_16,n16,GPU
+pybFoam_64,n64,pybFoam
+Serial_64,n64,Serial
+CPU_64,n64,CPU
+GPU_64,n64,GPU
+pybFoam_128,n128,pybFoam
+Serial_128,n128,Serial
+CPU_128,n128,CPU
+GPU_128,n128,GPU

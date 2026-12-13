@@ -1,0 +1,34 @@
+topic,block,calls,solver_code,measures
+equations,pressure,2,nfb.PDESolverScalar(,Build and assemble the pressure equation
+equations,momentum,1,nfb.PDESolverVec3(,"Build and assemble the momentum equation, with grad(U) and the viscous stress"
+fieldOperations,rAU_and_HbyA,2,nfb.compute_rau_and_hbya(,"Diagonal and off-diagonal part of the momentum matrix: rAU and HbyA"
+fieldOperations,flux,2,nfb.flux(,Flux of HbyA through the faces
+fieldOperations,ddt_flux_correction,2,nfb.ddt_flux_corr(,Time derivative correction of the flux
+fieldOperations,update_velocity,2,nfb.update_velocity(,"Correct U with the new pressure gradient"
+fieldOperations,constrain_HbyA,2,nfb.constrain_hbya(,Set HbyA on the boundary (OpenFOAM: with a copy of the field)
+fieldOperations,interpolate,2,surf_interp.interpolate(,Interpolate rAU to the faces
+fieldOperations,update_face_velocity,2,nfb.update_face_velocity(,Correct the flux phi with the solved pressure
+fieldOperations,continuity_error,2,nfb.compute_continuity_error(,Continuity error of phi
+linearSolvers,solve,2,pEqn.solve(),"Assemble, set up the linear solver and iterate"
+operators,ddt,,nn.imp.ddt(,
+operators,div,,nn.imp.div(,
+operators,laplacian,,nn.imp.laplacian(,
+operators,grad,,nn.exp.grad(,
+inside an equation,viscous stress,,nfb.viscous_stress(,
+inside an equation,explicit div,,nn.exp.div(,
+minor,Courant number,,nn.compute_co_num(,
+minor,old times,,nn.rotate_old_times(,
+minor,field relaxation,,nfb.apply_field_relaxation(,
+minor,field relaxation,,nfb.field_relaxation_snapshot(,
+minor,field relaxation,,nfb.lookup_field_relaxation(,
+minor,boundary conditions,,correct_boundary_conditions(,
+later,momentum solve,,UEqn.solve_with_source(,
+later,turbulence,,turbulence.correct(,
+not timed (start-up),read p,,nfb.read_scalar_volume_field(,
+not timed (start-up),read U,,nfb.read_vector_volume_field(,
+not timed (start-up),create phi,,nfb.create_phi(,
+not timed (start-up),pressure reference,,nfb.set_ref_cell(,
+not timed (start-up),controls,,nfb.PimpleControl(,
+not timed (start-up),gradient scheme,,nfb.GradScheme(,
+not timed (start-up),interpolation scheme,,nn.SurfaceInterpolationScalar(,
+not timed (start-up),interpolation scheme,,nn.TokenList(,
