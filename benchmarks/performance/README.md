@@ -1,25 +1,19 @@
 # Performance of the operators
 
 How fast are the operators of the solver `incompressibleFluidNeoN`, compared with OpenFOAM? The
-results are on the documentation's performance page (`doc/performance.rst`).
+results, and the NeoFOAM and NeoN branches they were measured with, are on the documentation's
+performance pages (`doc/performance/`).
 
 ```bash
 pixi shell                        # and source OpenFOAM-v2406
+python operators/study.py         # single terms: div, laplacian, grad, ddt
 python equations/study.py         # assembly of the momentum and the pressure equation
 python fieldOperations/study.py   # rAU and HbyA, fluxes, velocity update
-python report.py                  # the charts and the table of the documentation page
+python report.py                  # the charts of the documentation pages
 ```
 
-Not on the page:
-
-```bash
-python operators/study.py         # single terms (div, laplacian, grad, ddt): time and error
-python linearSolvers/study.py     # solution of the pressure equation
-```
-
-No solver runs: every program creates its input fields from a formula and calls each operator 13
-times; the time is the median without the first 3 calls. Every program is started 3 times. The
-results of all backends are compared; `report.py` stops if one is not OpenFOAM's.
+No solver runs: the programs create their input fields from formulas and call every operator
+several times; the time is the median. `report.py` stops if a result is not OpenFOAM's.
 
 - **Mesh sizes:** `mesh.csv`, and the rows of a topic's `runs.csv`.
 - **A new operator:** an entry in `BLOCKS` of the test program

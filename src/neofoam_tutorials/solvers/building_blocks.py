@@ -3,11 +3,10 @@
 
 """Time single building blocks of NeoFOAM's pressure-velocity solvers; no solver runs.
 
-``equation_benchmark.py``, ``field_operation_benchmark.py`` and ``linear_solver_benchmark.py``
-each define a table of :class:`Block` and call :func:`run`, which creates the inputs
-(``block_inputs.py``) and calls every block ``CALLS`` times. The first argument is the output
-folder: ``blocks.csv`` gets the median time of each block. With a second argument ``values``,
-``<block>.npz`` gets its result.
+``equation_benchmark.py`` and ``field_operation_benchmark.py`` each define a table of
+:class:`Block` and call :func:`run`, which creates the inputs (``block_inputs.py``) and calls
+every block ``CALLS`` times. The first argument is the output folder: ``blocks.csv`` gets the
+median time of each block. With a second argument ``values``, ``<block>.npz`` gets its result.
 """
 
 import csv

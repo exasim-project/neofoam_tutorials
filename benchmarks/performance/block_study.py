@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 NeoFOAM authors
 
-"""The study that ``equations``, ``fieldOperations`` and ``linearSolvers`` share.
+"""The study that ``equations`` and ``fieldOperations`` share.
 
 1. ``mesh.csv``: mesh the unit box of ``operators/mesh``, n^3 cells.
 2. A row of the topic's ``runs.csv``: a test program times its blocks, started ``STARTS`` times.

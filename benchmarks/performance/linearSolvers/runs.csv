@@ -1,5 +1,0 @@
-id,mesh,backend
-pybFoam_16,n16,pybFoam
-Serial_16,n16,Serial
-CPU_16,n16,CPU
-GPU_16,n16,GPU

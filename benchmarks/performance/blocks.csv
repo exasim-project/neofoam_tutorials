@@ -9,7 +9,7 @@ fieldOperations,constrain_HbyA,2,nfb.constrain_hbya(,Set HbyA on the boundary (O
 fieldOperations,interpolate,2,surf_interp.interpolate(,Interpolate rAU to the faces
 fieldOperations,update_face_velocity,2,nfb.update_face_velocity(,Correct the flux phi with the solved pressure
 fieldOperations,continuity_error,2,nfb.compute_continuity_error(,Continuity error of phi
-linearSolvers,solve,2,pEqn.solve(),"Assemble, set up the linear solver and iterate"
+later,pressure solve,,pEqn.solve(),
 operators,ddt,,nn.imp.ddt(,
 operators,div,,nn.imp.div(,
 operators,laplacian,,nn.imp.laplacian(,
