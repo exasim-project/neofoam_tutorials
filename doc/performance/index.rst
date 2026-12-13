@@ -33,10 +33,9 @@ the pages show the median. OpenFOAM and ``Serial`` use 1 core, ``CPU`` uses all 
    :widths: 20 80
 
    * - NeoFOAM
-     - branch ``feat/casebuild-study`` (``8cd3992``), with three bindings that are not on a
-       branch yet: ``copy_from_host``, ``evaluate_explicit`` and ``PDE.residual``
+     - branch ``feat/benchmark-bindings`` (``7022f72``)
    * - NeoN
-     - branch ``develop`` (``0d3cf7b``)
+     - branch ``develop`` (``0d3cf7b``), checked out in NeoFOAM's ``src/NeoN``
    * - OpenFOAM
      - v2406
    * - Hardware
