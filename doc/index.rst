@@ -17,3 +17,4 @@ and where it does not yet match the methods it is compared against.
    getting_started
    single_phase/index
    multiphase/index
+   performance
