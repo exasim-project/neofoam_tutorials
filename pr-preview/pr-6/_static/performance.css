@@ -1,0 +1,46 @@
+/* The charts of performance.rst, written by benchmarks/performance/report.py. */
+body {
+    --nf-foam: #a3a3a0; --nf-serial: #f2a600; --nf-cpu: #00b894; --nf-gpu: #257de0;
+    --nf-s0: #f47230; --nf-s1: #6a4ce2; --nf-s2: #008a17; --nf-s3: #ee7fac; --nf-s4: #c9c9c4;
+}
+@media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) {
+        --nf-foam: #757572; --nf-serial: #d28e05; --nf-cpu: #00a888; --nf-gpu: #338ced;
+        --nf-s0: #e76624; --nf-s1: #9887ef; --nf-s2: #0aac23; --nf-s3: #e24d8b; --nf-s4: #5c5c59;
+    }
+}
+body[data-theme="dark"] {
+    --nf-foam: #757572; --nf-serial: #d28e05; --nf-cpu: #00a888; --nf-gpu: #338ced;
+    --nf-s0: #e76624; --nf-s1: #9887ef; --nf-s2: #0aac23; --nf-s3: #e24d8b; --nf-s4: #5c5c59;
+}
+.nf-chart { font-size: 14px; line-height: 1.35; margin: 1rem 0 1.5rem; }
+.nf-chart small { color: var(--color-foreground-secondary); display: block; font-size: 12px; }
+.nf-chart b { font-weight: 600; }
+.nf-chart i { display: block; flex: none; }
+.nf-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; }
+.nf-legend i { display: inline-block; height: 12px; margin-right: 6px; width: 12px; }
+.nf-grid { display: grid; grid-template-columns: minmax(92px, 160px) 1fr; }
+.nf-grid > * { border-top: 1px solid var(--color-background-border); padding: 6px 0; }
+.nf-grid > .nf-ticks, .nf-grid > :first-child:empty { border: 0; height: 20px; padding: 0; }
+.nf-bar { align-items: center; display: flex; }
+.nf-bar > i { box-shadow: inset -1px 0 var(--color-background-primary); height: 18px; }
+.nf-bar > span { font-weight: 600; margin-left: 7px; white-space: nowrap; }
+.nf-axis { background: repeating-linear-gradient(90deg, var(--color-background-border) 0 1px, transparent 1px 25%); }
+.nf-axis > .nf-bar { font-size: 12px; height: 14px; }
+.nf-axis > .nf-bar > i { box-shadow: none; height: 10px; }
+.nf-ticks { color: var(--color-foreground-secondary); font-size: 12px; position: relative; }
+.nf-ticks span { position: absolute; transform: translateX(-50%); }
+.nf-ticks span:last-child { transform: translateX(-100%); }
+.nf-pybFoam { background: var(--nf-foam); }
+.nf-Serial { background: var(--nf-serial); }
+.nf-CPU { background: var(--nf-cpu); }
+.nf-GPU { background: var(--nf-gpu); }
+.nf-s0 { background: var(--nf-s0); }
+.nf-s1 { background: var(--nf-s1); }
+.nf-s2 { background: var(--nf-s2); }
+.nf-s3 { background: var(--nf-s3); }
+.nf-s4 { background: var(--nf-s4); }
+@media (max-width: 480px) {
+    .nf-grid { grid-template-columns: 100px 1fr; }
+    .nf-ticks span:last-child { display: none; }
+}
