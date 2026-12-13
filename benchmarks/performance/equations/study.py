@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 NeoFOAM authors
 
-"""Time of the assembly of the pressure and the momentum equation, OpenFOAM (pybFoam) against NeoN.
+"""Time of the assembly of the solver's equations, OpenFOAM (pybFoam) against NeoN.
 
 Every row of runs.csv runs ``equation_benchmark.py`` on a mesh of ../mesh.csv.
 ``python study.py`` runs the study into ``results/work``: ``blocks.csv``.

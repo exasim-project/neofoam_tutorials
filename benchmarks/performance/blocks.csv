@@ -23,7 +23,8 @@ minor,field relaxation,,nfb.field_relaxation_snapshot(,
 minor,field relaxation,,nfb.lookup_field_relaxation(,
 minor,boundary conditions,,correct_boundary_conditions(,
 later,momentum solve,,UEqn.solve_with_source(,
-later,turbulence,,turbulence.correct(,
+equations,k,1,turbulence.correct(,Build and assemble the k equation of the k-omega SST model
+equations,omega,1,turbulence.correct(,Build and assemble the omega equation of the k-omega SST model
 not timed (start-up),read p,,nfb.read_scalar_volume_field(,
 not timed (start-up),read U,,nfb.read_vector_volume_field(,
 not timed (start-up),create phi,,nfb.create_phi(,

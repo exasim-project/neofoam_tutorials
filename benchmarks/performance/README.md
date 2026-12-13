@@ -7,7 +7,7 @@ performance pages (`doc/performance/`).
 ```bash
 pixi shell                        # and source OpenFOAM-v2406
 python operators/study.py         # single terms: div, laplacian, grad, ddt
-python equations/study.py         # assembly of the momentum and the pressure equation
+python equations/study.py         # assembly of the momentum, pressure, k and omega equations
 python fieldOperations/study.py   # rAU and HbyA, fluxes, velocity update
 python report.py                  # the charts of the documentation pages
 ```

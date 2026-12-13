@@ -15,8 +15,8 @@ solvers
         tolerance       1e-08;
         relTol          0;
     }
-    // only for the assembly: the momentum equation is not solved
-    U
+    // only for the assembly: these equations are not solved
+    "(U|k|omega)"
     {
         solver          PBiCGStab;
         preconditioner  diagonal;

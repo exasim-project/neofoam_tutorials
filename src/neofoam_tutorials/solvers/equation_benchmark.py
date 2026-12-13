@@ -3,8 +3,9 @@
 
 """Time the assembly of the solvers' equations (see ``building_blocks.py``).
 
-The expressions are those of ``momentum`` and ``continuity`` in NeoFOAM's pimpleAlgorithm.py;
-the result compared between the backends is ``A x - b``.
+The expressions are those of ``momentum`` and ``continuity`` in NeoFOAM's pimpleAlgorithm.py, and
+of ``correct_k`` and ``correct_omega`` in its kOmegaSST.py; the result compared between the
+backends is ``A x - b``.
 """
 
 from typing import Any
@@ -13,8 +14,12 @@ import neon._neon as nn
 import numpy as np
 
 from neofoam_tutorials.solvers.block_inputs import (
+    assemble_k,
+    assemble_k_openfoam,
     assemble_momentum,
     assemble_momentum_openfoam,
+    assemble_omega,
+    assemble_omega_openfoam,
     assemble_pressure,
     assemble_pressure_openfoam,
 )
@@ -25,7 +30,7 @@ def _residual(s: Any, equation: Any, field: Any) -> Any:
     """``A x - b`` per volume."""
     if hasattr(equation, "residual"):
         cells = field.internal_vector().size()
-        if field is s.p:
+        if field is not s.U:
             result = nn.ScalarVector(s.rt.executor, cells, 0.0)
         else:
             result = nn.VectorVector(s.rt.executor, cells, nn.Vec3(0, 0, 0))
@@ -47,6 +52,14 @@ def _momentum_residual(s: Any, equation: Any) -> Any:
     return _residual(s, equation, s.U)
 
 
+def _k_residual(s: Any, equation: Any) -> Any:
+    return _residual(s, equation, s.k)
+
+
+def _omega_residual(s: Any, equation: Any) -> Any:
+    return _residual(s, equation, s.omega)
+
+
 BLOCKS = {
     "pressure": Block(
         neon=assemble_pressure, openfoam=assemble_pressure_openfoam, values=_pressure_residual
@@ -54,6 +67,8 @@ BLOCKS = {
     "momentum": Block(
         neon=assemble_momentum, openfoam=assemble_momentum_openfoam, values=_momentum_residual
     ),
+    "k": Block(neon=assemble_k, openfoam=assemble_k_openfoam, values=_k_residual),
+    "omega": Block(neon=assemble_omega, openfoam=assemble_omega_openfoam, values=_omega_residual),
 }
 
 if __name__ == "__main__":

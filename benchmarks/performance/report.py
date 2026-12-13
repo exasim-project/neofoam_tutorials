@@ -4,8 +4,8 @@
 """The charts of the documentation's performance pages: ``python report.py`` after the studies.
 
 Reads the results of ``operators``, ``equations`` and ``fieldOperations`` and writes the snapshot
-``doc/_generated/performance/``: a speed chart and a table per benchmark, and the stacked bars of
-``time_step.html``.
+``doc/_generated/performance/``: a chart of the speed on all meshes and a table per benchmark, and
+the stacked bars of ``time_step.html``.
 """
 
 import math
@@ -62,11 +62,17 @@ def read_operators() -> pd.DataFrame:
     return pd.concat(frames)[["block", "cells", "backend", "seconds", "calls"]]
 
 
-def nanoseconds(results: pd.DataFrame) -> pd.DataFrame:
-    """Nanoseconds per cell of one call on the largest mesh: operators x backends."""
+def time_steps(results: pd.DataFrame) -> pd.DataFrame:
+    """Nanoseconds per cell of a time step on the largest mesh: operators x backends."""
     largest = results[results["cells"] == results["cells"].max()]
-    times = largest.assign(ns=largest["seconds"] / largest["cells"] * 1e9)
+    times = largest.assign(ns=largest["seconds"] * largest["calls"] / largest["cells"] * 1e9)
     return times.pivot(index="block", columns="backend", values="ns")[list(BACKENDS)]
+
+
+def mesh_speeds(results: pd.DataFrame) -> pd.DataFrame:
+    """Million cells per second: (operator, backend) x cells, the smallest mesh first."""
+    speeds = results.assign(speed=results["cells"] / results["seconds"] / 1e6)
+    return speeds.pivot(index=["block", "backend"], columns="cells", values="speed")
 
 
 def _bar(parts: pd.Series, longest: float) -> str:
@@ -102,29 +108,95 @@ def time_chart(times: pd.DataFrame) -> str:
     )
 
 
-def _speed_group(label: str, speeds: pd.Series) -> str:
-    """The bars of one row, on a logarithmic axis; *speeds*: million cells per second."""
-    bars = "".join(
-        f'<div class=nf-bar><i class="nf-{backend}" '
-        f'style="width:{100 * math.log10(speed) / DECADES:.2f}%" title="{BACKENDS[backend]}"></i>'
-        f"<span>{speed:.{0 if speed >= 10 else 1}f}</span></div>"
-        for backend, speed in speeds.items()
+def _position(speed: float) -> float:
+    """The place of *speed* on the logarithmic axis, in percent."""
+    return 100 * math.log10(speed) / DECADES
+
+
+def _number(speed: float) -> str:
+    return f"{speed:,.{0 if speed >= 10 else 1}f}"
+
+
+def _mesh_name(cells: int) -> str:
+    return f"{round(cells ** (1 / 3))}³"
+
+
+def _legend() -> str:
+    return "".join(
+        f'<span><i class="nf-{backend}"></i>{label}</span>' for backend, label in BACKENDS.items()
     )
-    return f"<b>{label}</b><div class=nf-axis>{bars}</div>"
 
 
-def speed_chart(times: pd.DataFrame) -> str:
-    """Million cells per second; *times*: nanoseconds per cell, rows x backends."""
+def _range_bar(backend: str, speeds: pd.Series) -> str:
+    """The bar of the largest mesh with the range of all meshes; *speeds*: smallest mesh first."""
+    low, high = _position(speeds.min()), _position(speeds.max())
+    smallest, largest = _position(speeds.iloc[0]), _position(speeds.iloc[-1])
+    values = ", ".join(f"{_mesh_name(n)}: {_number(speed)}" for n, speed in speeds.items())
+    return (
+        f'<div class=nf-range title="{BACKENDS[backend]}, {values}">'
+        f'<i class="nf-{backend}" style="width:{largest:.2f}%"></i>'
+        f'<u style="left:{low:.2f}%;width:{high - low:.2f}%"></u>'
+        f'<s style="left:{smallest:.2f}%"></s><s class=nf-last style="left:{largest:.2f}%"></s>'
+        f'<span style="left:{high:.2f}%">{_number(speeds.iloc[-1])}</span></div>'
+    )
+
+
+def range_chart(speeds: pd.DataFrame, names: list[str]) -> str:
+    """Bars with the range over the meshes, for the many operators *names* of a benchmark."""
     ticks = "".join(
         f'<span style="left:{100 * i / DECADES:.0f}%">{10**i:,}</span>' for i in range(DECADES + 1)
     )
-    groups = [_speed_group(str(label), 1000 / row) for label, row in times.iterrows()]
-    legend = "".join(
-        f'<span><i class="nf-{backend}"></i>{label}</span>' for backend, label in BACKENDS.items()
+    groups = "".join(
+        f"<b>{name}</b><div class=nf-axis>"
+        f"{''.join(_range_bar(b, speeds.loc[(name, b)]) for b in BACKENDS)}</div>"
+        for name in names
     )
+    smallest, largest = (_mesh_name(n) for n in (speeds.columns[0], speeds.columns[-1]))
     return (
-        f"<div class=nf-chart><div class=nf-legend>{legend}</div><div class=nf-grid>"
-        f"<div></div><div class=nf-ticks>{ticks}</div>{''.join(groups)}</div></div>\n"
+        f"<div class=nf-chart><div class=nf-legend>{_legend()}</div><div class=nf-legend>"
+        f"<span><s></s>smallest mesh ({smallest})</span>"
+        f"<span><s class=nf-last></s>largest mesh ({largest}), also the bar and the number</span>"
+        f"<span><u></u>slowest to fastest mesh</span></div><div class=nf-grid>"
+        f"<div></div><div class=nf-ticks>{ticks}</div>{groups}</div></div>\n"
+    )
+
+
+def line_chart(speeds: pd.DataFrame) -> str:
+    """The speed over the mesh size, a line per backend; *speeds*: backends x cells."""
+    left, right, top, bottom = 50, 590, 12, 192
+    columns = [
+        left + 30 + i * (right - left - 60) / (speeds.shape[1] - 1) for i in range(speeds.shape[1])
+    ]
+    lines = [
+        f'<line x1="{left}" x2="{right}" y1="{y}" y2="{y}"/>'
+        f'<text x="{left - 8}" y="{y + 4}" text-anchor="end">{10**i:,}</text>'
+        for i in range(DECADES)
+        for y in [bottom - i * (bottom - top) // (DECADES - 1)]
+    ]
+    lines += [
+        f'<text x="{x:.0f}" y="{bottom + 20}" text-anchor="middle">{_mesh_name(cells)}</text>'
+        for x, cells in zip(columns, speeds.columns, strict=True)
+    ]
+    free = float("inf")  # the numbers must not overlap: from the lowest line upwards
+    for backend, row in speeds.loc[list(BACKENDS)].sort_values(speeds.columns[-1]).iterrows():
+        heights = [bottom - (bottom - top) * math.log10(v) / (DECADES - 1) for v in row]
+        points = list(zip(columns, heights, strict=True))
+        path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+        lines.append(f'<g class="nf-{backend}"><polyline points="{path}"/>')
+        lines += [
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5">'
+            f"<title>{BACKENDS[backend]}, {_mesh_name(cells)}: {_number(speed)}</title></circle>"
+            for (x, y), (cells, speed) in zip(points, row.items(), strict=True)
+        ]
+        free = min(points[-1][1], free - 14)
+        lines.append("</g>")
+        lines.append(
+            f'<text class=nf-value x="{right - 20}" y="{free + 4:.1f}">{_number(row.iloc[-1])}'
+            "</text>"
+        )
+    return (
+        f"<div class=nf-chart><div class=nf-legend>{_legend()}</div>"
+        f'<svg viewBox="0 0 620 220">{"".join(lines)}</svg></div>\n'
     )
 
 
@@ -136,19 +208,25 @@ def write(name: str, text: str) -> None:
 
 
 def main() -> None:
-    steps = []
-    for topic in ("equations", "fieldOperations"):
-        results = read_topic(topic)
-        times = nanoseconds(results).sort_values("pybFoam", ascending=False)
-        steps.append(times.mul(results.groupby("block")["calls"].first(), axis=0))
-        write(f"{topic}.html", speed_chart(times.drop(index=BOUNDARY, errors="ignore")))
-        write(f"{topic}.csv", results.to_csv(index=False, float_format="%.4g"))
-    write("time_step.html", time_chart(pd.concat(steps).sort_values("pybFoam", ascending=False)))
+    operators, equations = read_operators(), read_topic("equations")
+    fields = read_topic("fieldOperations")
+    for name, results in (
+        ("operators", operators),
+        ("equations", equations),
+        ("fieldOperations", fields),
+    ):
+        write(f"{name}.csv", results.to_csv(index=False, float_format="%.4g"))
 
-    operators = read_operators()
+    times = time_steps(pd.concat([equations, fields])).sort_values("pybFoam", ascending=False)
+    turbulence = {"k": "turbulence (k and ω)", "omega": "turbulence (k and ω)"}
+    parts = times.rename(index=turbulence).groupby(level=0).sum()
+    write("time_step.html", time_chart(parts.sort_values("pybFoam", ascending=False)))
+    for equation, speeds in mesh_speeds(equations).groupby("block"):
+        write(f"{equation}.html", line_chart(speeds.droplevel("block")))
+    slowest = [name for name in times.index if name in set(fields["block"]) - {BOUNDARY}]
+    write("fieldOperations.html", range_chart(mesh_speeds(fields), slowest))
     scalar = [title for title, _, _ in PANELS if not title.startswith("vector")]
-    write("operators.html", speed_chart(nanoseconds(operators).loc[scalar]))
-    write("operators.csv", operators.to_csv(index=False, float_format="%.4g"))
+    write("operators.html", range_chart(mesh_speeds(operators), scalar))
 
 
 if __name__ == "__main__":

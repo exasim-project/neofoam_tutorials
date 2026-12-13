@@ -6,7 +6,7 @@ operators that NeoFOAM's solver ``incompressibleFluidNeoN`` is built from, on Ne
 ``Serial``, ``CPU`` and ``GPU`` executors and in OpenFOAM-v2406 (through ``pybFoam``).
 
 - :doc:`operators`: single terms (div, laplacian, grad, ddt) with different schemes.
-- :doc:`equations`: assembly of the momentum and the pressure equation.
+- :doc:`equations`: assembly of the momentum, the pressure and the turbulence equations.
 - :doc:`field_operations`: the steps between the equations, such as fluxes and the velocity
   update.
 
@@ -17,8 +17,8 @@ Time of a time step
 
 Nanoseconds per cell on 128³ cells, shorter is better. The bars add up the operators of
 :doc:`equations` and :doc:`field_operations` and show which of them take the time. A time step
-calls the momentum assembly once and all other operators twice (one outer iteration with two
-pressure correctors).
+calls the momentum and the turbulence equations once and all other operators twice (one outer
+iteration with two pressure correctors).
 
 .. raw:: html
    :file: ../_generated/performance/time_step.html
