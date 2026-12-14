@@ -33,9 +33,11 @@ the pages show the median. OpenFOAM and ``Serial`` use 1 core, ``CPU`` uses all 
    :widths: 20 80
 
    * - NeoFOAM
-     - branch ``feat/benchmark-bindings`` (``7022f72``)
+     - `#577 <https://github.com/exasim-project/NeoFOAM/pull/577>`_ (``84ccfa4``)
    * - NeoN
-     - branch ``develop`` (``0d3cf7b``), checked out in NeoFOAM's ``src/NeoN``
+     - branch ``develop`` (``110cbd9``), checked out in NeoFOAM's ``src/NeoN``
+   * - pybFoam
+     - 0.8.1
    * - OpenFOAM
      - v2406
    * - Hardware

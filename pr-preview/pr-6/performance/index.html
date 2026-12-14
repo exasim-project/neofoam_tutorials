@@ -268,30 +268,33 @@ update.</p></li>
 <a class="reference internal" href="equations.html"><span class="doc">Equations</span></a> and <a class="reference internal" href="field_operations.html"><span class="doc">Field operations</span></a> and show which of them take the time. A time step
 calls the momentum and the turbulence equations once and all other operators twice (one outer
 iteration with two pressure correctors).</p>
-<div class=nf-chart><div class=nf-legend><span><i class="nf-s0"></i>momentum</span><span><i class="nf-s1"></i>turbulence (k and ω)</span><span><i class="nf-s2"></i>rAU and HbyA</span><span><i class="nf-s3"></i>ddt flux correction</span><span><i class="nf-s4"></i>other operators</span></div><div class=nf-grid><b>OpenFOAM</b><div class=nf-bar><i class="nf-s0" style="width:14.09%" title="momentum: 112.0 ns (29%)"></i><i class="nf-s1" style="width:9.93%" title="turbulence (k and ω): 78.9 ns (20%)"></i><i class="nf-s2" style="width:6.16%" title="rAU and HbyA: 49.0 ns (13%)"></i><i class="nf-s3" style="width:4.81%" title="ddt flux correction: 38.2 ns (10%)"></i><i class="nf-s4" style="width:13.91%" title="other operators: 110.6 ns (28%)"></i><span>389 ns</span></div><b>NeoN Serial</b><div class=nf-bar><i class="nf-s0" style="width:28.20%" title="momentum: 224.2 ns (35%)"></i><i class="nf-s1" style="width:15.52%" title="turbulence (k and ω): 123.4 ns (19%)"></i><i class="nf-s2" style="width:4.11%" title="rAU and HbyA: 32.7 ns (5%)"></i><i class="nf-s3" style="width:4.51%" title="ddt flux correction: 35.9 ns (6%)"></i><i class="nf-s4" style="width:27.65%" title="other operators: 219.9 ns (35%)"></i><span>636 ns</span></div><b>NeoN CPU</b><div class=nf-bar><i class="nf-s0" style="width:8.38%" title="momentum: 66.6 ns (30%)"></i><i class="nf-s1" style="width:6.10%" title="turbulence (k and ω): 48.5 ns (22%)"></i><i class="nf-s2" style="width:1.64%" title="rAU and HbyA: 13.0 ns (6%)"></i><i class="nf-s3" style="width:2.42%" title="ddt flux correction: 19.3 ns (9%)"></i><i class="nf-s4" style="width:9.59%" title="other operators: 76.2 ns (34%)"></i><span>224 ns</span></div><b>NeoN GPU</b><div class=nf-bar><i class="nf-s0" style="width:1.12%" title="momentum: 8.9 ns (35%)"></i><i class="nf-s1" style="width:0.67%" title="turbulence (k and ω): 5.3 ns (21%)"></i><i class="nf-s2" style="width:0.22%" title="rAU and HbyA: 1.7 ns (7%)"></i><i class="nf-s3" style="width:0.25%" title="ddt flux correction: 2.0 ns (8%)"></i><i class="nf-s4" style="width:0.97%" title="other operators: 7.7 ns (30%)"></i><span>26 ns</span></div><small>NeoN GPU, 20× enlarged</small><div class=nf-bar><i class="nf-s0" style="width:22.45%" title="momentum: 8.9 ns (35%)"></i><i class="nf-s1" style="width:13.38%" title="turbulence (k and ω): 5.3 ns (21%)"></i><i class="nf-s2" style="width:4.33%" title="rAU and HbyA: 1.7 ns (7%)"></i><i class="nf-s3" style="width:5.00%" title="ddt flux correction: 2.0 ns (8%)"></i><i class="nf-s4" style="width:19.45%" title="other operators: 7.7 ns (30%)"></i></div></div></div>
+<div class=nf-chart><div class=nf-legend><span><i class="nf-s0"></i>momentum</span><span><i class="nf-s1"></i>turbulence (k and ω)</span><span><i class="nf-s2"></i>rAU and HbyA</span><span><i class="nf-s3"></i>ddt flux correction</span><span><i class="nf-s4"></i>other operators</span></div><div class=nf-grid><b>OpenFOAM</b><div class=nf-bar><i class="nf-s0" style="width:13.55%" title="momentum: 114.4 ns (29%)"></i><i class="nf-s1" style="width:9.31%" title="turbulence (k and ω): 78.6 ns (20%)"></i><i class="nf-s2" style="width:5.66%" title="rAU and HbyA: 47.8 ns (12%)"></i><i class="nf-s3" style="width:4.44%" title="ddt flux correction: 37.5 ns (10%)"></i><i class="nf-s4" style="width:13.00%" title="other operators: 109.8 ns (28%)"></i><span>388 ns</span></div><b>NeoN Serial</b><div class=nf-bar><i class="nf-s0" style="width:26.90%" title="momentum: 227.1 ns (34%)"></i><i class="nf-s1" style="width:14.63%" title="turbulence (k and ω): 123.5 ns (18%)"></i><i class="nf-s2" style="width:3.88%" title="rAU and HbyA: 32.7 ns (5%)"></i><i class="nf-s3" style="width:4.42%" title="ddt flux correction: 37.3 ns (6%)"></i><i class="nf-s4" style="width:30.18%" title="other operators: 254.8 ns (38%)"></i><span>675 ns</span></div><b>NeoN CPU</b><div class=nf-bar><i class="nf-s0" style="width:7.27%" title="momentum: 61.4 ns (29%)"></i><i class="nf-s1" style="width:5.23%" title="turbulence (k and ω): 44.2 ns (21%)"></i><i class="nf-s2" style="width:1.54%" title="rAU and HbyA: 13.0 ns (6%)"></i><i class="nf-s3" style="width:1.98%" title="ddt flux correction: 16.7 ns (8%)"></i><i class="nf-s4" style="width:8.73%" title="other operators: 73.7 ns (35%)"></i><span>209 ns</span></div><b>NeoN GPU</b><div class=nf-bar><i class="nf-s0" style="width:1.10%" title="momentum: 9.3 ns (33%)"></i><i class="nf-s1" style="width:0.61%" title="turbulence (k and ω): 5.2 ns (19%)"></i><i class="nf-s2" style="width:0.20%" title="rAU and HbyA: 1.7 ns (6%)"></i><i class="nf-s3" style="width:0.23%" title="ddt flux correction: 2.0 ns (7%)"></i><i class="nf-s4" style="width:1.13%" title="other operators: 9.5 ns (34%)"></i><span>28 ns</span></div><small>NeoN GPU, 20× enlarged</small><div class=nf-bar><i class="nf-s0" style="width:21.93%" title="momentum: 9.3 ns (33%)"></i><i class="nf-s1" style="width:12.25%" title="turbulence (k and ω): 5.2 ns (19%)"></i><i class="nf-s2" style="width:4.08%" title="rAU and HbyA: 1.7 ns (6%)"></i><i class="nf-s3" style="width:4.70%" title="ddt flux correction: 2.0 ns (7%)"></i><i class="nf-s4" style="width:22.59%" title="other operators: 9.5 ns (34%)"></i></div></div></div>
 </section>
 <section id="how-it-is-measured">
 <h2>How it is measured<a class="headerlink" href="#how-it-is-measured" title="Link to this heading">¶</a></h2>
 <p>No solver runs: the input fields come from a formula. Every operator is called several times;
 the pages show the median. OpenFOAM and <code class="docutils literal notranslate"><span class="pre">Serial</span></code> use 1 core, <code class="docutils literal notranslate"><span class="pre">CPU</span></code> uses all 8 cores.</p>
-<div class="table-wrapper colwidths-given docutils container" id="id1">
-<table class="docutils align-default" id="id1">
-<caption><span class="caption-text">The measured versions</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id2">
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">The measured versions</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 20.0%" />
 <col style="width: 80.0%" />
 </colgroup>
 <tbody>
 <tr class="row-odd"><td><p>NeoFOAM</p></td>
-<td><p>branch <code class="docutils literal notranslate"><span class="pre">feat/benchmark-bindings</span></code> (<code class="docutils literal notranslate"><span class="pre">7022f72</span></code>)</p></td>
+<td><p><a class="reference external" href="https://github.com/exasim-project/NeoFOAM/pull/577">#577</a> (<code class="docutils literal notranslate"><span class="pre">84ccfa4</span></code>)</p></td>
 </tr>
 <tr class="row-even"><td><p>NeoN</p></td>
-<td><p>branch <code class="docutils literal notranslate"><span class="pre">develop</span></code> (<code class="docutils literal notranslate"><span class="pre">0d3cf7b</span></code>), checked out in NeoFOAM’s <code class="docutils literal notranslate"><span class="pre">src/NeoN</span></code></p></td>
+<td><p>branch <code class="docutils literal notranslate"><span class="pre">develop</span></code> (<code class="docutils literal notranslate"><span class="pre">110cbd9</span></code>), checked out in NeoFOAM’s <code class="docutils literal notranslate"><span class="pre">src/NeoN</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>OpenFOAM</p></td>
+<tr class="row-odd"><td><p>pybFoam</p></td>
+<td><p>0.8.1</p></td>
+</tr>
+<tr class="row-even"><td><p>OpenFOAM</p></td>
 <td><p>v2406</p></td>
 </tr>
-<tr class="row-even"><td><p>Hardware</p></td>
+<tr class="row-odd"><td><p>Hardware</p></td>
 <td><p>AMD Ryzen 7 7800X3D, NVIDIA GeForce RTX 4070</p></td>
 </tr>
 </tbody>
