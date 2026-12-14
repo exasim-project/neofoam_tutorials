@@ -60,29 +60,27 @@ def _neon_inputs(time: Any, executor: str) -> Any:
     ensure_neon_initialized(["buildingBlocks"])
     s = SimpleNamespace(rt=nfb.create_adapter_run_time(time, executor))
     s.rt.fv_schemes_dict = nfb.map_fv_schemes(s.rt.fv_schemes_dict)
+    s.schemes = s.rt.fv_schemes_dict
     build_neon_solver_settings(s.rt.fv_solution_dict.subDict("solvers"), ["p", "U", "k", "omega"])
-    velocity, pressure, *_ = _write_fields(s.rt.mesh)
+    _, pressure, *_ = _write_fields(s.rt.mesh)
 
     s.U = nfb.read_vector_volume_field(s.rt, "U")
     s.p = nfb.read_scalar_volume_field(s.rt, "p")
     s.phi = nfb.create_phi(s.rt, "U")
-    nfb.copy_from_host(nn.old_time(s.U), np.asarray(velocity.internalField()) / 2)
+    old_velocity = nn.old_time(s.U)
+    old_velocity[:] = s.U
+    old_velocity *= 0.5
     nn.old_time(s.phi)  # creates it, as a copy of phi
     s.nu = nfb.create_uniform_volume_field(s.rt, "nu", NU)
     s.nut = nfb.create_uniform_volume_field(s.rt, "nut", 0.0)
     s.nuEff = nfb.create_uniform_surface_field(s.rt, "nuEff", NU)
-    s.grad_op = nfb.GradScheme(s.rt, "U")
 
     s.UEqn = assemble_momentum(s)
-    s.ddt_scheme = s.UEqn.ddt_scheme()
     s.rAU, s.hByA = nfb.compute_rau_and_hbya(s.UEqn)
     nfb.constrain_hbya(s.U, s.p, s.hByA)
-    s.surf_interp = nn.SurfaceInterpolationScalar(
-        s.rt.executor, s.rt.nf_mesh, nn.TokenList(["linear"])
-    )
-    s.rAUf = s.surf_interp.interpolate(s.rAU)
+    s.rAUf = nn.exp.interpolate(s.rAU, s.schemes)
     s.rAUf.name = "rAUf"
-    s.phiHbyA = nfb.flux(s.hByA) + s.rAUf * nfb.ddt_flux_corr(s.U, s.phi, s.rt.dt, s.ddt_scheme)
+    s.phiHbyA = nfb.exp.flux(s.hByA) + s.rAUf * nfb.exp.ddt_corr(s.U, s.phi, s.rt.dt, s.schemes)
     s.pEqn = assemble_pressure(s)
 
     s.k = nfb.read_scalar_volume_field(s.rt, "k")
@@ -90,7 +88,7 @@ def _neon_inputs(time: Any, executor: str) -> Any:
     for field in (s.k, s.omega):
         old = np.asarray(field.internal_vector().copy_to_host()) / 2
         nfb.copy_from_host(nn.old_time(field), old)
-    s.nutf = s.surf_interp.interpolate(s.k / s.omega)
+    s.nutf = nn.exp.interpolate(s.k / s.omega, s.schemes)
     s.nutf.name = "nutf"
     s.k_production, s.omega_production = s.k * s.omega, s.omega * s.omega
     s.rate = nfb.create_uniform_volume_field(s.rt, "rate", 0.0)
@@ -129,7 +127,7 @@ def _openfoam_inputs(time: Any) -> Any:
 
 
 def assemble_momentum(s: Any) -> Any:
-    grad_u = s.grad_op.grad_tensor(s.U)
+    grad_u = nfb.exp.grad(s.U, s.schemes)
     equation = nfb.PDESolverVec3(
         nn.imp.ddt(s.U)
         + nn.imp.div(s.phi, s.U)
@@ -156,6 +154,7 @@ def pressure_equation(s: Any) -> Any:
 
 def assemble_pressure(s: Any) -> Any:
     equation = pressure_equation(s)
+    equation.keep_face_flux_correction()
     equation.assemble()
     return equation
 

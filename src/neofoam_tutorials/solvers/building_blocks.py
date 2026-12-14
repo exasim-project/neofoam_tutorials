@@ -77,11 +77,11 @@ def _measure(
 ) -> tuple[dict[str, float], Any]:
     """The medians of *call* and its last result."""
     changed = getattr(inputs, block.restore) if block.restore else None
-    saved = None if changed is None else _host_values(changed)
+    saved = _copy(inputs, block.restore) if block.restore else None
     calls = []
     for _ in range(CALLS):
         if changed is not None:
-            _assign(changed, saved)
+            _reset(changed, saved)
         wait()
         start = time.perf_counter()
         result = call(inputs)
@@ -102,10 +102,20 @@ def _host_values(field: Any) -> Any:
     return np.asarray(field.internalField()).copy()
 
 
-def _assign(field: Any, values: Any) -> None:
-    """Set the internal values of a NeoN or an OpenFOAM field and update its boundary."""
+def _copy(inputs: Any, name: str) -> Any:
+    """A copy of the vector field *name*: a NeoN field, or the cell values of an OpenFOAM one."""
+    field = getattr(inputs, name)
+    if not hasattr(field, "internal_vector"):
+        return _host_values(field)
+    copy = nfb.read_vector_volume_field(inputs.rt, name)
+    copy[:] = field
+    return copy
+
+
+def _reset(field: Any, saved: Any) -> None:
+    """Set *field* to the copy of :func:`_copy`."""
     if hasattr(field, "internal_vector"):
-        nfb.copy_from_host(field, values)
+        field[:] = saved
         return
-    np.asarray(field.internalField())[:] = values
+    np.asarray(field.internalField())[:] = saved
     field.correctBoundaryConditions()

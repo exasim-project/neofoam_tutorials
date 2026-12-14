@@ -122,13 +122,12 @@ class NeoNOperators:
             "V": nfb.read_vector_volume_field(self.rt, "V"),
         }
         nfb.copy_from_host(self.fields["T"], t)
-        nfb.copy_from_host(self.fields["V"], np.outer(t, DIRECTION))
+        self.fields["V"][:] = nn.Vec3(*DIRECTION)
+        self.fields["V"] *= self.fields["T"]
+        self.fields["V"].correct_boundary_conditions()
         nfb.copy_from_host(nn.old_time(self.fields["T"]), t / 2)
         phi = nfb.create_phi(self.rt, "U")
         gamma = nfb.create_uniform_surface_field(self.rt, "Gamma", 1.0)
-        # built once, as in NeoFOAM's solvers
-        grad_t, grad_v = nfb.GradScheme(self.rt, "T"), nfb.GradScheme(self.rt, "V")
-        self.gradients = {"T": grad_t.grad, "V": grad_v.grad_tensor}
         self.exp = {
             "T": {"div": lambda psi: nn.exp.div(phi, psi)},
             "V": {"div": lambda psi: nfb.exp_div(phi, psi)},
@@ -142,10 +141,6 @@ class NeoNOperators:
         }
         self.expressions = {"T": nn.ExpressionScalar, "V": nn.ExpressionVector}
         self.equations = {"T": nfb.PDESolverScalar, "V": nfb.PDESolverVec3}
-        self.results = {
-            "T": nn.ScalarVector(self.rt.executor, len(t), 0.0),
-            "V": nn.VectorVector(self.rt.executor, len(t), nn.Vec3(0, 0, 0)),
-        }
         self.flag = nn.ScalarVector(self.rt.executor, 1, 0.0)
 
     def _expression(self, terms: dict[str, Any], operator: Operator) -> Any:
@@ -156,11 +151,10 @@ class NeoNOperators:
     def explicit(self, operator: Operator) -> Any:
         name = operator.field
         if operator.terms == ("grad",):
-            result = self.gradients[name](self.fields[name]).internal_vector()
+            result = nfb.exp.grad(self.fields[name], self.rt.fv_schemes_dict).internal_vector()
         else:
-            result = self.results[name]
             expression = self._expression(self.exp[name], operator)
-            nfb.evaluate_explicit(expression, self.rt.fv_schemes_dict, result)
+            result = nfb.evaluate(expression, self.rt.nf_mesh, self.rt.fv_schemes_dict)
         self.flag.copy_to_host()  # a copy to the host waits for the kernels
         return result
 
@@ -180,8 +174,8 @@ class NeoNOperators:
             if values.shape[-1] == 9:  # NeoN's grad(V) is the transpose of OpenFOAM's
                 values = values.reshape(-1, 3, 3).transpose(0, 2, 1).reshape(-1, 9)
             return values
-        result = self.results[operator.field]
-        self.implicit(operator).residual(result)
+        psi = self.fields[operator.field]
+        result = nfb.residual(self.implicit(operator).linear_system(), psi.internal_vector())
         volumes = np.asarray(self.rt.nf_mesh.cell_volumes.copy_to_host())
         return (np.asarray(result.copy_to_host()).T / volumes).T
 

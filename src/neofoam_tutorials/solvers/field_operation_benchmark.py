@@ -5,6 +5,7 @@
 
 from typing import Any
 
+import neon._neon as nn
 import numpy as np
 import pybFoam as pyf
 from neofoam import neofoam_bindings as nfb
@@ -24,7 +25,7 @@ def _constrain_hbya(s: Any) -> Any:
 
 
 def _update_face_velocity(s: Any) -> Any:
-    nfb.update_face_velocity(s.phiHbyA, s.pEqn, s.phi)
+    s.phi[:] = s.phiHbyA - nfb.flux(s.pEqn)
     return s.phi
 
 
@@ -34,7 +35,7 @@ def _update_face_velocity_openfoam(s: Any) -> Any:
 
 
 def _update_velocity(s: Any) -> Any:
-    nfb.update_velocity(s.hByA, s.rAU, s.p, s.U, s.rt)
+    s.U[:] = s.hByA - s.rAU * nfb.exp.grad(s.p, s.schemes)
     return s.U
 
 
@@ -53,15 +54,15 @@ BLOCKS = {
         openfoam=lambda s: pyf.volVectorField(pyf.constrainHbyA(1.0 * s.hByA, s.U, s.p)),
     ),
     "interpolate": Block(
-        neon=lambda s: s.surf_interp.interpolate(s.rAU),
+        neon=lambda s: nn.exp.interpolate(s.rAU, s.schemes),
         openfoam=lambda s: pyf.surfaceScalarField(fvc.interpolate(s.rAU)),
     ),
     "flux": Block(
-        neon=lambda s: nfb.flux(s.hByA),
+        neon=lambda s: nfb.exp.flux(s.hByA),
         openfoam=lambda s: pyf.surfaceScalarField(fvc.flux(s.hByA)),
     ),
     "ddt_flux_correction": Block(
-        neon=lambda s: nfb.ddt_flux_corr(s.U, s.phi, s.rt.dt, s.ddt_scheme),
+        neon=lambda s: nfb.exp.ddt_corr(s.U, s.phi, s.rt.dt, s.schemes),
         openfoam=lambda s: pyf.surfaceScalarField(fvc.ddtCorr(s.U, s.phi)),
     ),
     "update_velocity": Block(

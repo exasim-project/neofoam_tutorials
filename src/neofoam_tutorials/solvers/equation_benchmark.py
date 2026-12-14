@@ -84,13 +84,8 @@ def _assemble_omega_openfoam(s: Any) -> Any:
 
 def _residual(s: Any, equation: Any, field: Any) -> Any:
     """``A x - b`` per volume."""
-    if hasattr(equation, "residual"):
-        cells = field.internal_vector().size()
-        if field is not s.U:
-            result = nn.ScalarVector(s.rt.executor, cells, 0.0)
-        else:
-            result = nn.VectorVector(s.rt.executor, cells, nn.Vec3(0, 0, 0))
-        equation.residual(result)
+    if hasattr(equation, "linear_system"):
+        result = nfb.residual(equation.linear_system(), field.internal_vector())
         volumes = np.asarray(s.rt.nf_mesh.cell_volumes.copy_to_host())
         return (np.asarray(result.copy_to_host()).T / volumes).T
     values = np.asarray(field.internalField())

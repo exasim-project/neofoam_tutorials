@@ -16,7 +16,21 @@ solvers
         relTol          0;
     }
     // only for the assembly: these equations are not solved
-    "(U|k|omega)"
+    U
+    {
+        solver          PBiCGStab;
+        preconditioner  diagonal;
+        tolerance       1e-08;
+        relTol          0;
+    }
+    k
+    {
+        solver          PBiCGStab;
+        preconditioner  diagonal;
+        tolerance       1e-08;
+        relTol          0;
+    }
+    omega
     {
         solver          PBiCGStab;
         preconditioner  diagonal;
