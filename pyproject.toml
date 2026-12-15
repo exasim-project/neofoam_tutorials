@@ -22,10 +22,12 @@ advectorVoF = "neofoam_tutorials.solvers.advector_vof:advectorVoF"
 incompressibleVoFNeoNSweep = "neofoam_tutorials.solvers.vof_neon:incompressibleVoFNeoNSweep"
 incompressibleFluidNeoNSweep = "neofoam_tutorials.solvers.fluid_neon:incompressibleFluidNeoNSweep"
 
-# NeoFOAM members the benchmarks use: the setAlphaPlane preprocess tool and the postProcess
-# sources and nodes (shapeError, startField, phaseExtent, hydrostaticError, change).
+# NeoFOAM members the benchmarks use: the setAlphaPlane and setAlphaSamples preprocess tools
+# and the postProcess sources and nodes (shapeError, startField, phaseExtent,
+# hydrostaticError, change).
 [project.entry-points."neofoam.plugins"]
 setAlphaPlane = "neofoam_tutorials.tools.set_alpha_plane"
+setAlphaSamples = "neofoam_tutorials.tools.set_alpha_samples"
 verificationPostProcess = "neofoam_tutorials.postprocess"
 
 [build-system]
