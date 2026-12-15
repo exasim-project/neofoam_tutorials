@@ -1,3 +1,2 @@
 id,mesh,maxAlphaCo,method,executor
-isoAdvector_CFL01_n10_Serial,n10,0.1,isoAdvector,Serial
 MULES_CFL01_n10_Serial,n10,0.1,MULES,Serial

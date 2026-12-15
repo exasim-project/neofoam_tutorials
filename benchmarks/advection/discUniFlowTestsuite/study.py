@@ -1,9 +1,9 @@
 """Disc in uniform flow, TwoPhaseFlow's testsuite variant (testsuite/advection/test-discUniFlow).
 
 A disc of radius 0.25 translated by U = (1, 0.5) from (0.5, 0.5) for t = 4 on 100 x 60
-cells, maxAlphaCo 0.1. TwoPhaseFlow's advectorVoF on NeoFOAM (NeoN isoAdvector with
-gradAlpha, NeoN MULES) for every method and executor of runs.csv, next to the stored
-TwoPhaseFlow advectorVoF runs of the same schemes (reference/twophaseflow_*.csv).
+cells, maxAlphaCo 0.1. TwoPhaseFlow's advectorVoF on NeoFOAM (NeoN MULES) for every method
+and executor of runs.csv, next to the stored TwoPhaseFlow advectorVoF run of the same scheme
+(reference/twophaseflow_mules.csv).
 """
 
 from pathlib import Path
@@ -30,7 +30,7 @@ TABLES = [
     "postProcessing/alpha_min.csv",
     "postProcessing/alpha_max.csv",
 ]
-COLOURS = {"isoAdvector": "C0", "MULES": "C1"}
+COLOURS = {"MULES": "C1"}
 
 
 def history(case: Path) -> pd.DataFrame:
@@ -67,7 +67,7 @@ def _per_executor(ax: plt.Axes, results: pd.DataFrame, column: str) -> None:
 
 
 def charts(work: Path, references: dict[str, pd.DataFrame], out: Path) -> None:
-    """E1 at t = 4 and the time per step, per executor; TwoPhaseFlow's runs dashed."""
+    """E1 at t = 4 and the time per step, per executor; TwoPhaseFlow's run dashed."""
     results = pd.read_csv(work / "results.csv")
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     _per_executor(axes[0], results, "Eshape")

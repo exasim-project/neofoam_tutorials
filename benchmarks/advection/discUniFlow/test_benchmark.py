@@ -13,11 +13,11 @@ def _rows(table: str) -> list[dict[str, str]]:
         return list(csv.DictReader(file))
 
 
-def test_smoke_run_sweeps_the_coarsest_mesh_one_cfl_serial_and_both_methods() -> None:
+def test_smoke_run_sweeps_the_coarsest_mesh_one_cfl_serial_and_mules() -> None:
     smoke = _rows("smoke.csv")
 
     assert {row["mesh"] for row in smoke} == {"n10"}
     assert {row["maxAlphaCo"] for row in smoke} == {"0.1"}
     assert {row["executor"] for row in smoke} == {"Serial"}
-    assert [row["method"] for row in smoke] == ["isoAdvector", "MULES"]
+    assert [row["method"] for row in smoke] == ["MULES"]
     assert all(row in _rows("runs.csv") for row in smoke)

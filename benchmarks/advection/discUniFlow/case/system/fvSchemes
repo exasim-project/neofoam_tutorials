@@ -9,7 +9,7 @@ FoamFile
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 // The schemes NeoN's MULES implements (numufoam's gradient is pointCellsLeastSquares;
-// NeoN's MULES interface normal is Gauss linear). isoAdvector reads none of them.
+// NeoN's MULES interface normal is Gauss linear).
 ddtSchemes
 {
     default         Euler;

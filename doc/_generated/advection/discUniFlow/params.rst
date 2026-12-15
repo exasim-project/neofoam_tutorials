@@ -16,11 +16,11 @@
      - 0.1
    * - Method
      - the interface scheme (``fvSolution``)
-     - isoAdvector, MULES
+     - MULES
      - all
    * - Executor
      - NeoN backend (``controlDict`` ``executor``)
      - Serial, CPU, GPU
      - Serial
 
-**36 cases**, the rows of ``benchmarks/advection/discUniFlow/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 2.
+**18 cases**, the rows of ``benchmarks/advection/discUniFlow/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 1.

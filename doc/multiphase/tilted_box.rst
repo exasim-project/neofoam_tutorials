@@ -23,8 +23,8 @@ Case
 g = 9.81 m/s², no surface tension, MULES, adaptive time step (``maxCo`` 0.2) to
 t = 0.1 s. Unlike TwoPhaseFlow the advection is MULES instead of isoAdvector with
 plicRDF and the top is open instead of closed. Geometric VoF variants follow once
-NeoFOAM's VoF stack has them; the previous snapshot ran isoAdvector with gradAlpha. The pressure error is
-\|p − p_hydrostatic\| over the hydrostatic range in the box.
+NeoFOAM's VoF stack has them. The pressure error is \|p − p_hydrostatic\| over the
+hydrostatic range in the box.
 
 Parameter changes
 -----------------
@@ -40,11 +40,11 @@ Results
 
 - ``p_err_mean``: the mean pressure error stays nearly constant in time and falls with
   resolution, 1.1e-3, 3.0e-4, 9.5e-5 (n16, n32, n64, at t = 0.1); the largest error
-  falls 2.0e-2, 9.9e-3, 4.9e-3, as with isoAdvector before.
+  falls 2.0e-2, 9.9e-3, 4.9e-3.
 - ``maxU``: the spurious current at t = 0.01 is 0.73, 0.63, 0.54 m/s, 37 % (n32) and
   45 % (n64) below TwoPhaseFlow's (crosses); only the magnitude compares, as the
   setups differ. After t ≈ 0.02 it grows only slowly, to 1.06, 0.87, 0.70 m/s at
-  t = 0.1, about a third of isoAdvector's 3.0, 2.7, 2.0 m/s in the previous snapshot.
+  t = 0.1.
 - ``meanU``: the mean current grows slowly in time and is smaller on finer meshes, by
   about half per refinement.
 

@@ -1,11 +1,11 @@
 """Disc in uniform flow (arXiv 1801.05382 sec. 4.2.1, numufoam's discUniFlow).
 
 A disc of radius 0.2 translated by U = (1, 1) from (0.25, 0.25) for t = 0.5 in the unit
-square. TwoPhaseFlow's advectorVoF on NeoFOAM (NeoN isoAdvector with gradAlpha, NeoN MULES)
-on every mesh of mesh.csv, CFL (maxAlphaCo), method and executor of runs.csv; the errors are
-TwoPhaseFlow's volumeFractionError at t = 0.5. numufoam's finer meshes (n80, n160, n320: ~20
-MB per case, Serial 1-4 min per CFL) and other CFLs (0.05, 0.2) are rows of mesh.csv and
-runs.csv; numufoam's errors (reference/numufoam.csv) are the reference.
+square. TwoPhaseFlow's advectorVoF on NeoFOAM (NeoN MULES) on every mesh of mesh.csv, CFL
+(maxAlphaCo), method and executor of runs.csv; the errors are TwoPhaseFlow's
+volumeFractionError at t = 0.5. numufoam's finer meshes (n80, n160, n320: ~20 MB per case,
+Serial 1-4 min per CFL) and other CFLs (0.05, 0.2) are rows of mesh.csv and runs.csv;
+numufoam's MULES errors (reference/numufoam.csv) are the reference.
 """
 
 from pathlib import Path
@@ -35,8 +35,8 @@ TABLES = [
     "postProcessing/alpha_max.csv",
 ]
 MARKERS = {"Serial": "o", "CPU": "s", "GPU": "^"}
-COLOURS = {"isoAdvector": "C0", "MULES": "C1"}
-REFERENCE = {"isoAlpha": "0.6", "plicRDF": "0.35", "MULES": "k"}
+COLOURS = {"MULES": "C1"}
+REFERENCE = {"MULES": "k"}
 
 
 def history(case: Path) -> pd.DataFrame:
@@ -159,9 +159,8 @@ def time_per_step(results: pd.DataFrame) -> plt.Figure:
 def charts(work: Path, references: dict[str, pd.DataFrame], out: Path) -> None:
     """E1 vs n per CFL, E1 vs CFL per method, the time per step.
 
-    numufoam's error.csv (isoAlpha, plicRDF, MULES; dashed) is the reference: its MULES is
-    the same scheme up to the interface normal's gradient, its isoAlpha and plicRDF are
-    other reconstructions than NeoFOAM's gradAlpha, so only their trends compare.
+    numufoam's MULES errors (dashed) are the reference: the same scheme up to the
+    interface normal's gradient.
     """
     results = _with_n(pd.read_csv(work / "results.csv"))
     reference = _with_n(references["numufoam"])

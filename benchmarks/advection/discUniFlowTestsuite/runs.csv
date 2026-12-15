@@ -1,7 +1,4 @@
 id,mesh,method,executor
-isoAdvector_n100x60_Serial,n100x60,isoAdvector,Serial
-isoAdvector_n100x60_CPU,n100x60,isoAdvector,CPU
-isoAdvector_n100x60_GPU,n100x60,isoAdvector,GPU
 MULES_n100x60_Serial,n100x60,MULES,Serial
 MULES_n100x60_CPU,n100x60,MULES,CPU
 MULES_n100x60_GPU,n100x60,MULES,GPU
