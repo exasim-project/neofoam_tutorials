@@ -4,8 +4,8 @@
 # distance to the hydrostatic solution of the initial interface (hydrostaticError, this
 # repository's node: the plane of setAlphaFieldDict, rho of transportProperties, g of
 # constant/g) over the hydrostatic pressure range, largest and volume integral, and the
-# mesh volume; collect derives the volume-weighted means (the rotated mesh's cells differ
-# in volume by 1e-6), maxU_max and maxU_10ms (metrics.py).
+# mesh volume; study.py derives the volume-weighted means (the rotated mesh's cells differ
+# in volume by 1e-6), maxU_max and maxU_10ms (its history).
 tables:
   - name: maxU
     source: {type: internal, field: U}

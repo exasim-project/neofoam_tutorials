@@ -4,7 +4,7 @@
 # volume, for the volume-weighted mean), the Laplace pressure's
 # mean p_rgh inside r < R/2 and outside r > 3R/2 of the drop's axis (R = 2 mm; the
 # sphere's centre is on the mid-plane of the one-cell-thick mesh, so its distance is r)
-# and the water volume; collect derives meanU, dp, sigma/R, Ca and dp_err (metrics.py).
+# and the water volume; study.py derives meanU, dp, sigma/R, Ca and dp_err (its history).
 tables:
   - name: maxU
     source: {type: internal, field: U}

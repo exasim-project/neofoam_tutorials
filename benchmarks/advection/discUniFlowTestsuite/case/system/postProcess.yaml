@@ -2,7 +2,7 @@
 # volumeFractionError function object's write times (controlDict: every 1):
 # TwoPhaseFlow's Eshape = sum V |alpha - alpha_exact| (the disc of setAlphaFieldDict
 # moved by U t), and the water volume, its start value and alpha's extrema, from which
-# collect derives Emass and Ebound (metrics.py).
+# study.py derives Emass and Ebound (its history).
 tables:
   - name: Eshape
     source:
