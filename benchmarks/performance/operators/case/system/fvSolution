@@ -1,0 +1,21 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+
+// nothing is solved, but NeoN's assembly reads the entry of the field
+solvers
+{
+    T
+    {
+        // true: NeoN assembles div and laplacian in one fused loop (upwind schemes only)
+        optimize        false;
+    }
+    V
+    {
+        optimize        false;
+    }
+}

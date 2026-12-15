@@ -1,0 +1,15 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+
+// nothing is solved, but NeoN's assembly reads the entry of T
+solvers
+{
+    T
+    {
+    }
+}

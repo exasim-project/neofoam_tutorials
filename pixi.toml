@@ -35,6 +35,8 @@ scikit-build-core = ">=0.11"
 nanobind = "3.0.*"
 cmake = ">=3.22"
 ninja = "*"
+opentelemetry-api = ">=1.46.1,<2"
+opentelemetry-sdk = ">=1.46.1,<2"
 
 # Lint and type-check tools (as neofoam_mechanics).
 [feature.dev.dependencies]

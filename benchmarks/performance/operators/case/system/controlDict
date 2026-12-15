@@ -1,0 +1,24 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+
+application     operatorBenchmark;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         100;    // the number of calls of every operator
+deltaT          1;
+writeControl    timeStep;
+writeInterval   1;
+// blockMesh writes the points with it: the meshes must be exact for the errors to converge
+writeFormat     binary;
+writePrecision  16;
+// pybFoam (OpenFOAM) or a NeoN executor: Serial, CPU, GPU
+executor        Serial;
+// NeoN's fields and matrices from an Umpire pool of 2 GB (on the host or the GPU)
+allocator       UmpirePool;
+memPoolSize     2;

@@ -1,0 +1,161 @@
+block,cells,backend,seconds,calls
+rAU and HbyA,512,pybFoam,1.299e-05,2
+constrain HbyA,512,pybFoam,2.24e-06,2
+interpolate,512,pybFoam,2.215e-06,2
+flux,512,pybFoam,3.535e-06,2
+ddt flux correction,512,pybFoam,1.037e-05,2
+update velocity,512,pybFoam,9.37e-06,2
+continuity error,512,pybFoam,5.105e-06,2
+update face velocity,512,pybFoam,2.93e-06,2
+rAU and HbyA,512,Serial,4.504e-05,2
+constrain HbyA,512,Serial,3.82e-06,2
+interpolate,512,Serial,1.053e-05,2
+flux,512,Serial,1.911e-05,2
+ddt flux correction,512,Serial,2.618e-05,2
+update velocity,512,Serial,4.517e-05,2
+continuity error,512,Serial,1.502e-05,2
+update face velocity,512,Serial,2.754e-05,2
+rAU and HbyA,512,CPU,7.166e-05,2
+constrain HbyA,512,CPU,5.375e-06,2
+interpolate,512,CPU,2.218e-05,2
+flux,512,CPU,5.013e-05,2
+ddt flux correction,512,CPU,4.772e-05,2
+update velocity,512,CPU,9.908e-05,2
+continuity error,512,CPU,2.125e-05,2
+update face velocity,512,CPU,4.657e-05,2
+rAU and HbyA,512,GPU,0.0001363,2
+constrain HbyA,512,GPU,1.162e-05,2
+interpolate,512,GPU,3.021e-05,2
+flux,512,GPU,6.428e-05,2
+ddt flux correction,512,GPU,6.21e-05,2
+update velocity,512,GPU,0.0001239,2
+continuity error,512,GPU,4.785e-05,2
+update face velocity,512,GPU,8.074e-05,2
+rAU and HbyA,4096,pybFoam,7.734e-05,2
+constrain HbyA,4096,pybFoam,7.5e-06,2
+interpolate,4096,pybFoam,9.57e-06,2
+flux,4096,pybFoam,2.226e-05,2
+ddt flux correction,4096,pybFoam,5.502e-05,2
+update velocity,4096,pybFoam,5.131e-05,2
+continuity error,4096,pybFoam,2.905e-05,2
+update face velocity,4096,pybFoam,1.403e-05,2
+rAU and HbyA,4096,Serial,0.000141,2
+constrain HbyA,4096,Serial,6.6e-06,2
+interpolate,4096,Serial,3.485e-05,2
+flux,4096,Serial,7.378e-05,2
+ddt flux correction,4096,Serial,0.00012,2
+update velocity,4096,Serial,0.0001902,2
+continuity error,4096,Serial,0.000102,2
+update face velocity,4096,Serial,9.198e-05,2
+rAU and HbyA,4096,CPU,8.659e-05,2
+constrain HbyA,4096,CPU,5.505e-06,2
+interpolate,4096,CPU,2.454e-05,2
+flux,4096,CPU,5.495e-05,2
+ddt flux correction,4096,CPU,5.671e-05,2
+update velocity,4096,CPU,0.0001128,2
+continuity error,4096,CPU,3.423e-05,2
+update face velocity,4096,CPU,5.585e-05,2
+rAU and HbyA,4096,GPU,0.0001359,2
+constrain HbyA,4096,GPU,1.151e-05,2
+interpolate,4096,GPU,3.069e-05,2
+flux,4096,GPU,6.449e-05,2
+ddt flux correction,4096,GPU,6.079e-05,2
+update velocity,4096,GPU,0.0001245,2
+continuity error,4096,GPU,4.777e-05,2
+update face velocity,4096,GPU,8.145e-05,2
+rAU and HbyA,32768,pybFoam,0.0006763,2
+constrain HbyA,32768,pybFoam,4.324e-05,2
+interpolate,32768,pybFoam,7.024e-05,2
+flux,32768,pybFoam,0.0001673,2
+ddt flux correction,32768,pybFoam,0.0003858,2
+update velocity,32768,pybFoam,0.0003719,2
+continuity error,32768,pybFoam,0.0002421,2
+update face velocity,32768,pybFoam,0.0001092,2
+rAU and HbyA,32768,Serial,0.000707,2
+constrain HbyA,32768,Serial,1.215e-05,2
+interpolate,32768,Serial,0.0001959,2
+flux,32768,Serial,0.0003226,2
+ddt flux correction,32768,Serial,0.0005324,2
+update velocity,32768,Serial,0.000909,2
+continuity error,32768,Serial,0.0007774,2
+update face velocity,32768,Serial,0.000508,2
+rAU and HbyA,32768,CPU,0.0001523,2
+constrain HbyA,32768,CPU,6.21e-06,2
+interpolate,32768,CPU,4.224e-05,2
+flux,32768,CPU,9.142e-05,2
+ddt flux correction,32768,CPU,0.0001214,2
+update velocity,32768,CPU,0.0002189,2
+continuity error,32768,CPU,8.418e-05,2
+update face velocity,32768,CPU,0.0001084,2
+rAU and HbyA,32768,GPU,0.0001512,2
+constrain HbyA,32768,GPU,1.164e-05,2
+interpolate,32768,GPU,3.173e-05,2
+flux,32768,GPU,6.662e-05,2
+ddt flux correction,32768,GPU,8.08e-05,2
+update velocity,32768,GPU,0.0001369,2
+continuity error,32768,GPU,5.58e-05,2
+update face velocity,32768,GPU,8.575e-05,2
+rAU and HbyA,262144,pybFoam,0.004893,2
+constrain HbyA,262144,pybFoam,0.0002988,2
+interpolate,262144,pybFoam,0.0005548,2
+flux,262144,pybFoam,0.001331,2
+ddt flux correction,262144,pybFoam,0.003131,2
+update velocity,262144,pybFoam,0.002802,2
+continuity error,262144,pybFoam,0.001836,2
+update face velocity,262144,pybFoam,0.0008169,2
+rAU and HbyA,262144,Serial,0.004856,2
+constrain HbyA,262144,Serial,3.717e-05,2
+interpolate,262144,Serial,0.001423,2
+flux,262144,Serial,0.002484,2
+ddt flux correction,262144,Serial,0.004234,2
+update velocity,262144,Serial,0.006557,2
+continuity error,262144,Serial,0.006211,2
+update face velocity,262144,Serial,0.003754,2
+rAU and HbyA,262144,CPU,0.0005429,2
+constrain HbyA,262144,CPU,8.995e-06,2
+interpolate,262144,CPU,0.0001903,2
+flux,262144,CPU,0.0003622,2
+ddt flux correction,262144,CPU,0.0006017,2
+update velocity,262144,CPU,0.0009376,2
+continuity error,262144,CPU,0.0005943,2
+update face velocity,262144,CPU,0.0004927,2
+rAU and HbyA,262144,GPU,0.000318,2
+constrain HbyA,262144,GPU,1.183e-05,2
+interpolate,262144,GPU,4.603e-05,2
+flux,262144,GPU,0.0001774,2
+ddt flux correction,262144,GPU,0.0002745,2
+update velocity,262144,GPU,0.0003786,2
+continuity error,262144,GPU,0.0001187,2
+update face velocity,262144,GPU,0.0001889,2
+rAU and HbyA,2097152,pybFoam,0.05007,2
+constrain HbyA,2097152,pybFoam,0.004118,2
+interpolate,2097152,pybFoam,0.006887,2
+flux,2097152,pybFoam,0.01685,2
+ddt flux correction,2097152,pybFoam,0.03929,2
+update velocity,2097152,pybFoam,0.02883,2
+continuity error,2097152,pybFoam,0.01589,2
+update face velocity,2097152,pybFoam,0.0104,2
+rAU and HbyA,2097152,Serial,0.03431,2
+constrain HbyA,2097152,Serial,0.0001431,2
+interpolate,2097152,Serial,0.0123,2
+flux,2097152,Serial,0.02601,2
+ddt flux correction,2097152,Serial,0.03912,2
+update velocity,2097152,Serial,0.0621,2
+continuity error,2097152,Serial,0.05187,2
+update face velocity,2097152,Serial,0.03409,2
+rAU and HbyA,2097152,CPU,0.01361,2
+constrain HbyA,2097152,CPU,2.067e-05,2
+interpolate,2097152,CPU,0.003618,2
+flux,2097152,CPU,0.01177,2
+ddt flux correction,2097152,CPU,0.01751,2
+update velocity,2097152,CPU,0.02429,2
+continuity error,2097152,CPU,0.004786,2
+update face velocity,2097152,CPU,0.01406,2
+rAU and HbyA,2097152,GPU,0.001805,2
+constrain HbyA,2097152,GPU,1.522e-05,2
+interpolate,2097152,GPU,0.0004949,2
+flux,2097152,GPU,0.001357,2
+ddt flux correction,2097152,GPU,0.00208,2
+update velocity,2097152,GPU,0.003555,2
+continuity error,2097152,GPU,0.0006634,2
+update face velocity,2097152,GPU,0.001498,2

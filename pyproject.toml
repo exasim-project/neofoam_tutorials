@@ -14,6 +14,7 @@ reconstructInterface = "neofoam_tutorials.solvers.reconstruct_interface"
 advectorVoF = "neofoam_tutorials.solvers.advector_vof"
 incompressibleVoFNeoNSweep = "neofoam_tutorials.solvers.vof_neon"
 incompressibleFluidNeoNSweep = "neofoam_tutorials.solvers.fluid_neon"
+operatorBenchmark = "neofoam_tutorials.solvers.operator_benchmark"
 
 # NeoFOAM members the benchmarks use: the setAlphaPlane preprocess tool and the postProcess
 # sources and nodes (shapeError, startField, hydrostaticError, change).
@@ -51,5 +52,5 @@ python_version = "3.12"
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["foamlib", "foamlib.*", "pandas", "pandas.*", "yaml", "neofoam", "neofoam.*", "pybFoam", "pybFoam.*"]
+module = ["foamlib", "foamlib.*", "pandas", "pandas.*", "yaml", "neofoam", "neofoam.*", "neon", "neon.*", "pybFoam", "pybFoam.*"]
 ignore_missing_imports = true

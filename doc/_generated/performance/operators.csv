@@ -1,0 +1,277 @@
+block,cells,backend,seconds,calls
+div linear,4096,CPU,9.9e-05,1
+div linear,32768,CPU,0.000167,1
+div linear,262144,CPU,0.00111,1
+div linear,4096,GPU,0.000104,1
+div linear,32768,GPU,0.000118,1
+div linear,262144,GPU,0.000306,1
+div linear,4096,Serial,0.000135,1
+div linear,32768,Serial,0.000919,1
+div linear,262144,Serial,0.005884,1
+div linear,4096,pybFoam,4.1e-05,1
+div linear,32768,pybFoam,0.000233,1
+div linear,262144,pybFoam,0.001906,1
+div upwind,4096,CPU,9.8e-05,1
+div upwind,32768,CPU,0.00017,1
+div upwind,262144,CPU,0.001165,1
+div upwind,4096,GPU,9.7e-05,1
+div upwind,32768,GPU,0.00011,1
+div upwind,262144,GPU,0.000263,1
+div upwind,4096,Serial,0.000145,1
+div upwind,32768,Serial,0.00099,1
+div upwind,262144,Serial,0.006546,1
+div upwind,4096,pybFoam,4.4e-05,1
+div upwind,32768,pybFoam,0.000258,1
+div upwind,262144,pybFoam,0.002164,1
+div linearUpwind,4096,CPU,0.000201,1
+div linearUpwind,32768,CPU,0.000399,1
+div linearUpwind,262144,CPU,0.0029,1
+div linearUpwind,4096,GPU,0.00019,1
+div linearUpwind,32768,GPU,0.000212,1
+div linearUpwind,262144,GPU,0.000633,1
+div linearUpwind,4096,Serial,0.000333,1
+div linearUpwind,32768,Serial,0.002397,1
+div linearUpwind,262144,Serial,0.01745,1
+div linearUpwind,4096,pybFoam,0.000135,1
+div linearUpwind,32768,pybFoam,0.0009265,1
+div linearUpwind,262144,pybFoam,0.008057,1
+div limitedLinear 1,4096,CPU,0.000172,1
+div limitedLinear 1,32768,CPU,0.000345,1
+div limitedLinear 1,262144,CPU,0.002776,1
+div limitedLinear 1,4096,GPU,0.0001645,1
+div limitedLinear 1,32768,GPU,0.000203,1
+div limitedLinear 1,262144,GPU,0.000704,1
+div limitedLinear 1,4096,Serial,0.000285,1
+div limitedLinear 1,32768,Serial,0.0021,1
+div limitedLinear 1,262144,Serial,0.01419,1
+div limitedLinear 1,4096,pybFoam,0.000139,1
+div limitedLinear 1,32768,pybFoam,0.000913,1
+div limitedLinear 1,262144,pybFoam,0.007444,1
+laplacian uncorrected,4096,CPU,6.9e-05,1
+laplacian uncorrected,32768,CPU,0.00013,1
+laplacian uncorrected,262144,CPU,0.000661,1
+laplacian uncorrected,4096,GPU,6.7e-05,1
+laplacian uncorrected,32768,GPU,8.05e-05,1
+laplacian uncorrected,262144,GPU,0.000245,1
+laplacian uncorrected,4096,Serial,0.000118,1
+laplacian uncorrected,32768,Serial,0.0007915,1
+laplacian uncorrected,262144,Serial,0.005343,1
+laplacian uncorrected,4096,pybFoam,3.8e-05,1
+laplacian uncorrected,32768,pybFoam,0.000187,1
+laplacian uncorrected,262144,pybFoam,0.001473,1
+laplacian corrected,4096,CPU,0.0001765,1
+laplacian corrected,32768,CPU,0.000363,1
+laplacian corrected,262144,CPU,0.002608,1
+laplacian corrected,4096,GPU,0.0001615,1
+laplacian corrected,32768,GPU,0.0001855,1
+laplacian corrected,262144,GPU,0.000636,1
+laplacian corrected,4096,Serial,0.000309,1
+laplacian corrected,32768,Serial,0.002142,1
+laplacian corrected,262144,Serial,0.01605,1
+laplacian corrected,4096,pybFoam,0.000131,1
+laplacian corrected,32768,pybFoam,0.000867,1
+laplacian corrected,262144,pybFoam,0.007517,1
+grad linear,4096,CPU,8.35e-05,1
+grad linear,32768,CPU,0.000148,1
+grad linear,262144,CPU,0.001112,1
+grad linear,4096,GPU,9.65e-05,1
+grad linear,32768,GPU,0.000109,1
+grad linear,262144,GPU,0.000266,1
+grad linear,4096,Serial,0.000115,1
+grad linear,32768,Serial,0.0006,1
+grad linear,262144,Serial,0.004825,1
+grad linear,4096,pybFoam,6e-05,1
+grad linear,32768,pybFoam,0.000354,1
+grad linear,262144,pybFoam,0.002934,1
+grad cellLimited,4096,CPU,0.000265,1
+grad cellLimited,32768,CPU,0.00119,1
+grad cellLimited,262144,CPU,0.01044,1
+grad cellLimited,4096,GPU,0.000293,1
+grad cellLimited,32768,GPU,0.001174,1
+grad cellLimited,262144,GPU,0.008065,1
+grad cellLimited,4096,Serial,0.000465,1
+grad cellLimited,32768,Serial,0.003052,1
+grad cellLimited,262144,Serial,0.02196,1
+grad cellLimited,4096,pybFoam,0.000142,1
+grad cellLimited,32768,pybFoam,0.001041,1
+grad cellLimited,262144,pybFoam,0.008517,1
+div linear - laplacian,4096,CPU,0.00013,1
+div linear - laplacian,32768,CPU,0.000245,1
+div linear - laplacian,262144,CPU,0.001254,1
+div linear - laplacian,4096,GPU,0.000118,1
+div linear - laplacian,32768,GPU,0.000147,1
+div linear - laplacian,262144,GPU,0.000501,1
+div linear - laplacian,4096,Serial,0.000217,1
+div linear - laplacian,32768,Serial,0.001357,1
+div linear - laplacian,262144,Serial,0.01037,1
+div linear - laplacian,4096,pybFoam,7.6e-05,1
+div linear - laplacian,32768,pybFoam,0.000461,1
+div linear - laplacian,262144,pybFoam,0.003795,1
+div upwind - laplacian,4096,CPU,0.000129,1
+div upwind - laplacian,32768,CPU,0.0002505,1
+div upwind - laplacian,262144,CPU,0.001381,1
+div upwind - laplacian,4096,GPU,0.000111,1
+div upwind - laplacian,32768,GPU,0.000141,1
+div upwind - laplacian,262144,GPU,0.000468,1
+div upwind - laplacian,4096,Serial,0.000226,1
+div upwind - laplacian,32768,Serial,0.001446,1
+div upwind - laplacian,262144,Serial,0.0111,1
+div upwind - laplacian,4096,pybFoam,7.8e-05,1
+div upwind - laplacian,32768,pybFoam,0.000489,1
+div upwind - laplacian,262144,pybFoam,0.003952,1
+"div upwind - laplacian, fused",4096,CPU,7.9e-05,1
+"div upwind - laplacian, fused",32768,CPU,0.000152,1
+"div upwind - laplacian, fused",262144,CPU,0.000761,1
+"div upwind - laplacian, fused",4096,GPU,7.3e-05,1
+"div upwind - laplacian, fused",32768,GPU,8.8e-05,1
+"div upwind - laplacian, fused",262144,GPU,0.000269,1
+"div upwind - laplacian, fused",4096,Serial,0.000139,1
+"div upwind - laplacian, fused",32768,Serial,0.000814,1
+"div upwind - laplacian, fused",262144,Serial,0.006095,1
+"div upwind - laplacian, fused",4096,pybFoam,7.9e-05,1
+"div upwind - laplacian, fused",32768,pybFoam,0.000488,1
+"div upwind - laplacian, fused",262144,pybFoam,0.003919,1
+div linearUpwind - laplacian,4096,CPU,0.000233,1
+div linearUpwind - laplacian,32768,CPU,0.0004795,1
+div linearUpwind - laplacian,262144,CPU,0.003443,1
+div linearUpwind - laplacian,4096,GPU,0.000203,1
+div linearUpwind - laplacian,32768,GPU,0.000243,1
+div linearUpwind - laplacian,262144,GPU,0.0008625,1
+div linearUpwind - laplacian,4096,Serial,0.0004175,1
+div linearUpwind - laplacian,32768,Serial,0.002732,1
+div linearUpwind - laplacian,262144,Serial,0.022,1
+div linearUpwind - laplacian,4096,pybFoam,0.000169,1
+div linearUpwind - laplacian,32768,pybFoam,0.001159,1
+div linearUpwind - laplacian,262144,pybFoam,0.01018,1
+"div linearUpwind - laplacian, fused",4096,CPU,0.000187,1
+"div linearUpwind - laplacian, fused",32768,CPU,0.000382,1
+"div linearUpwind - laplacian, fused",262144,CPU,0.002721,1
+"div linearUpwind - laplacian, fused",4096,GPU,0.000171,1
+"div linearUpwind - laplacian, fused",32768,GPU,0.000191,1
+"div linearUpwind - laplacian, fused",262144,GPU,0.000643,1
+"div linearUpwind - laplacian, fused",4096,Serial,0.0003305,1
+"div linearUpwind - laplacian, fused",32768,Serial,0.002124,1
+"div linearUpwind - laplacian, fused",262144,Serial,0.01682,1
+"div linearUpwind - laplacian, fused",4096,pybFoam,0.000169,1
+"div linearUpwind - laplacian, fused",32768,pybFoam,0.001155,1
+"div linearUpwind - laplacian, fused",262144,pybFoam,0.01043,1
+ddt + div linear - laplacian,4096,CPU,0.000141,1
+ddt + div linear - laplacian,32768,CPU,0.000263,1
+ddt + div linear - laplacian,262144,CPU,0.001348,1
+ddt + div linear - laplacian,4096,GPU,0.000126,1
+ddt + div linear - laplacian,32768,GPU,0.000156,1
+ddt + div linear - laplacian,262144,GPU,0.000515,1
+ddt + div linear - laplacian,4096,Serial,0.000232,1
+ddt + div linear - laplacian,32768,Serial,0.00145,1
+ddt + div linear - laplacian,262144,Serial,0.011,1
+ddt + div linear - laplacian,4096,pybFoam,9.6e-05,1
+ddt + div linear - laplacian,32768,pybFoam,0.0005685,1
+ddt + div linear - laplacian,262144,pybFoam,0.004681,1
+vector: div linear,4096,CPU,0.0001015,1
+vector: div linear,32768,CPU,0.000174,1
+vector: div linear,262144,CPU,0.001254,1
+vector: div linear,4096,GPU,0.000106,1
+vector: div linear,32768,GPU,0.000125,1
+vector: div linear,262144,GPU,0.000376,1
+vector: div linear,4096,Serial,0.000147,1
+vector: div linear,32768,Serial,0.0008305,1
+vector: div linear,262144,Serial,0.006353,1
+vector: div linear,4096,pybFoam,4.2e-05,1
+vector: div linear,32768,pybFoam,0.000243,1
+vector: div linear,262144,pybFoam,0.001928,1
+vector: div upwind,4096,CPU,9.9e-05,1
+vector: div upwind,32768,CPU,0.00018,1
+vector: div upwind,262144,CPU,0.001285,1
+vector: div upwind,4096,GPU,9.9e-05,1
+vector: div upwind,32768,GPU,0.000118,1
+vector: div upwind,262144,GPU,0.000349,1
+vector: div upwind,4096,Serial,0.000158,1
+vector: div upwind,32768,Serial,0.000904,1
+vector: div upwind,262144,Serial,0.007026,1
+vector: div upwind,4096,pybFoam,4.5e-05,1
+vector: div upwind,32768,pybFoam,0.000266,1
+vector: div upwind,262144,pybFoam,0.002153,1
+vector: div linearUpwind,4096,CPU,0.000278,1
+vector: div linearUpwind,32768,CPU,0.000753,1
+vector: div linearUpwind,262144,CPU,0.00821,1
+vector: div linearUpwind,4096,GPU,0.000212,1
+vector: div linearUpwind,32768,GPU,0.000396,1
+vector: div linearUpwind,262144,GPU,0.001949,1
+vector: div linearUpwind,4096,Serial,0.000828,1
+vector: div linearUpwind,32768,Serial,0.00645,1
+vector: div linearUpwind,262144,Serial,0.04963,1
+vector: div linearUpwind,4096,pybFoam,0.000286,1
+vector: div linearUpwind,32768,pybFoam,0.00208,1
+vector: div linearUpwind,262144,pybFoam,0.01796,1
+vector: div linearUpwindV,4096,CPU,0.0002795,1
+vector: div linearUpwindV,32768,CPU,0.000774,1
+vector: div linearUpwindV,262144,CPU,0.008159,1
+vector: div linearUpwindV,4096,GPU,0.000211,1
+vector: div linearUpwindV,32768,GPU,0.000412,1
+vector: div linearUpwindV,262144,GPU,0.00201,1
+vector: div linearUpwindV,4096,Serial,0.000853,1
+vector: div linearUpwindV,32768,Serial,0.006882,1
+vector: div linearUpwindV,262144,Serial,0.05249,1
+vector: div linearUpwindV,4096,pybFoam,0.0003625,1
+vector: div linearUpwindV,32768,pybFoam,0.002677,1
+vector: div linearUpwindV,262144,pybFoam,0.02304,1
+vector: laplacian uncorrected,4096,CPU,7.8e-05,1
+vector: laplacian uncorrected,32768,CPU,0.000144,1
+vector: laplacian uncorrected,262144,CPU,0.000815,1
+vector: laplacian uncorrected,4096,GPU,8.3e-05,1
+vector: laplacian uncorrected,32768,GPU,0.0001025,1
+vector: laplacian uncorrected,262144,GPU,0.000328,1
+vector: laplacian uncorrected,4096,Serial,0.000134,1
+vector: laplacian uncorrected,32768,Serial,0.0008215,1
+vector: laplacian uncorrected,262144,Serial,0.006021,1
+vector: laplacian uncorrected,4096,pybFoam,4.4e-05,1
+vector: laplacian uncorrected,32768,pybFoam,0.000209,1
+vector: laplacian uncorrected,262144,pybFoam,0.001594,1
+vector: laplacian corrected,4096,CPU,0.000264,1
+vector: laplacian corrected,32768,CPU,0.0007225,1
+vector: laplacian corrected,262144,CPU,0.008042,1
+vector: laplacian corrected,4096,GPU,0.000199,1
+vector: laplacian corrected,32768,GPU,0.000387,1
+vector: laplacian corrected,262144,GPU,0.001943,1
+vector: laplacian corrected,4096,Serial,0.000814,1
+vector: laplacian corrected,32768,Serial,0.006308,1
+vector: laplacian corrected,262144,Serial,0.05071,1
+vector: laplacian corrected,4096,pybFoam,0.0003,1
+vector: laplacian corrected,32768,pybFoam,0.002094,1
+vector: laplacian corrected,262144,pybFoam,0.01701,1
+vector: grad linear,4096,CPU,0.000141,1
+vector: grad linear,32768,CPU,0.0004285,1
+vector: grad linear,262144,CPU,0.003411,1
+vector: grad linear,4096,GPU,0.000115,1
+vector: grad linear,32768,GPU,0.000239,1
+vector: grad linear,262144,GPU,0.001198,1
+vector: grad linear,4096,Serial,0.000521,1
+vector: grad linear,32768,Serial,0.004125,1
+vector: grad linear,262144,Serial,0.0317,1
+vector: grad linear,4096,pybFoam,0.000124,1
+vector: grad linear,32768,pybFoam,0.000796,1
+vector: grad linear,262144,pybFoam,0.006269,1
+vector: grad cellLimited,4096,CPU,0.000328,1
+vector: grad cellLimited,32768,CPU,0.00157,1
+vector: grad cellLimited,262144,CPU,0.01344,1
+vector: grad cellLimited,4096,GPU,0.000325,1
+vector: grad cellLimited,32768,GPU,0.001374,1
+vector: grad cellLimited,262144,GPU,0.009503,1
+vector: grad cellLimited,4096,Serial,0.000993,1
+vector: grad cellLimited,32768,Serial,0.007255,1
+vector: grad cellLimited,262144,Serial,0.05405,1
+vector: grad cellLimited,4096,pybFoam,0.000364,1
+vector: grad cellLimited,32768,pybFoam,0.002707,1
+vector: grad cellLimited,262144,pybFoam,0.02099,1
+vector: div linear - laplacian,4096,CPU,0.00014,1
+vector: div linear - laplacian,32768,CPU,0.0002665,1
+vector: div linear - laplacian,262144,CPU,0.001544,1
+vector: div linear - laplacian,4096,GPU,0.000139,1
+vector: div linear - laplacian,32768,GPU,0.000175,1
+vector: div linear - laplacian,262144,GPU,0.000619,1
+vector: div linear - laplacian,4096,Serial,0.000242,1
+vector: div linear - laplacian,32768,Serial,0.001678,1
+vector: div linear - laplacian,262144,Serial,0.0113,1
+vector: div linear - laplacian,4096,pybFoam,8.8e-05,1
+vector: div linear - laplacian,32768,pybFoam,0.000513,1
+vector: div linear - laplacian,262144,pybFoam,0.004262,1
