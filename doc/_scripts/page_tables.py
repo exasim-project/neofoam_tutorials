@@ -65,11 +65,6 @@ DIMENSIONS: dict[str, tuple[str, str | Callable[[dict[str, Payloads]], str], Any
         "NeoN backend (``controlDict`` ``executor``)",
         lambda p: _EXECUTORS.get(p["executor"], p["executor"]),
     ),
-    "reconstruction_scheme_config": (
-        "Method",
-        "interface reconstruction (``fvSolution`` ``reconstructionScheme``)",
-        _entry("reconstructionScheme"),
-    ),
     "advection_scheme_config": (
         "Method",
         "interface advection (``fvSolution`` ``advectionScheme``)",

@@ -1,7 +1,0 @@
-# blockMesh, then setAlphaSamples (neofoam_tutorials's tool): the 10 interface samples of
-# TwoPhaseFlow's reconstructInterface into time directories 1 ... 10.
-tools:
-  - tool: blockMesh
-  - tool: setAlphaSamples
-    depends_on: [blockMesh]
-    samples: 10

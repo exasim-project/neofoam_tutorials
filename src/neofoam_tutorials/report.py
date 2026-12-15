@@ -32,7 +32,6 @@ MAX_WIDTH = 900
 
 #: benchmark -> the results.csv columns of its key-results table
 KEY = {
-    "reconstruction/circle": ["LNormalInf", "LNormal1", "LCentreInf", "LCentre1"],
     "advection/discUniFlow": ["Eshape", "Emass", "Ebound", "steps"],
     "advection/discUniFlowTestsuite": ["Eshape", "Emass", "Ebound", "steps"],
     "surfaceTension/staticDrop": ["dp", "sigma_R", "dp_err", "maxU_max", "Ca_max"],
@@ -48,10 +47,6 @@ HEADERS = {
     "method": "Method",
     "time_step": "Time step",
     "CFL": "CFL",
-    "LNormalInf": "normal L∞",
-    "LNormal1": "normal L1",
-    "LCentreInf": "centre L∞",
-    "LCentre1": "centre L1",
     "Eshape": "E1 (shape)",
     "Emass": "mass error",
     "Ebound": "bound error",

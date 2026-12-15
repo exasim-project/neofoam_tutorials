@@ -25,12 +25,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-import yaml  # noqa: E402
 from foamlib import FoamFile  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.patches import Arc, Circle, Polygon  # noqa: E402
-
-from neofoam_tutorials.foam_random import centres  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCHMARKS = ROOT / "benchmarks"
@@ -186,47 +183,6 @@ def _phase_line(phase: dict[str, Any], name: str) -> str:
 # -- the benchmarks ---------------------------------------------------------------------
 
 
-def circle(s: Sketch, ax: Axes) -> list[str]:
-    alpha = s.dict("system/setAlphaFieldDict")
-    origin, radius = np.asarray(alpha["origin"], dtype=float), float(alpha["radius"])
-    tools = yaml.safe_load((s.case / "system" / "preprocess.yaml").read_text())["tools"]
-    samples = next(t.get("samples", 1) for t in tools if t["tool"] == "setAlphaSamples")
-    o = s.p(origin)
-    _disc(ax, o, radius, fc=WATER, ec=LINE, lw=1.5, alpha=0.8)
-    lo, hi = s.p(0.9 * origin), s.p(1.1 * origin)
-    ax.add_patch(
-        Polygon(
-            [lo, (hi[0], lo[1]), hi, (lo[0], hi[1])],
-            fill=False,
-            ls="--",
-            ec="black",
-            lw=0.8,
-            zorder=5,
-        )
-    )
-    for c in centres(origin, samples):
-        ax.plot(*s.p(c), "k.", ms=3, zorder=5)
-    ax.annotate(
-        "",
-        xy=o + [radius, 0],
-        xytext=o,
-        zorder=6,
-        arrowprops={"arrowstyle": "->", "color": "black"},
-    )
-    ax.text(o[0] + radius / 2, o[1] + 0.03, "R", ha="center", va="bottom")
-    ext = s.outline().max(axis=0) - s.outline().min(axis=0)
-    return [
-        f"domain {ext[0]:g} × {ext[1]:g}",
-        f"R = {radius:.8f}",
-        f"centre o = ({o[0]:g}, {o[1]:g})",
-        f"{samples} samples: centres drawn in",
-        "  [0.9 o, 1.1 o] (dashed box, dots)",
-        "no flow, no time stepping:",
-        "  reconstruction only",
-        s.grid_line(),
-    ]
-
-
 def _translated_disc(s: Sketch, ax: Axes) -> list[str]:
     alpha = s.dict("system/setAlphaFieldDict")
     start, radius = s.p(alpha["origin"]), float(alpha["radius"])
@@ -346,7 +302,6 @@ def tilted_box(s: Sketch, ax: Axes) -> list[str]:
 SKETCHES: dict[
     str, tuple[Callable[[Sketch, Axes], list[str]], tuple[float, float], float, bool]
 ] = {
-    "reconstruction/circle": (circle, (7.5, 4.0), 0.12, True),
     "advection/discUniFlow": (_translated_disc, (7.5, 4.0), 0.06, True),
     "advection/discUniFlowTestsuite": (_translated_disc, (8.5, 3.8), 0.3, True),
     "surfaceTension/staticDrop": (static_drop, (7.5, 4.0), 0.0007, False),

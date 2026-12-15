@@ -15,7 +15,6 @@ changes drastically from the published snapshot.
 
 | Benchmark | What it shows |
 |---|---|
-| [reconstruction/circle](https://exasim-project.com/neofoam_tutorials/multiphase/circle.html) | interface reconstruction of a circle (PLIC, gradAlpha) |
 | [advection/discUniFlow](https://exasim-project.com/neofoam_tutorials/multiphase/disc_uni_flow.html) | advection of a disc in uniform flow, against numufoam |
 | [advection/discUniFlowTestsuite](https://exasim-project.com/neofoam_tutorials/multiphase/disc_uni_flow_testsuite.html) | the same disc against TwoPhaseFlow's `advectorVoF` |
 | [surfaceTension/staticDrop](https://exasim-project.com/neofoam_tutorials/multiphase/static_drop.html) | parasitic currents of a static drop |

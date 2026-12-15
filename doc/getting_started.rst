@@ -197,10 +197,10 @@ under ``[project.entry-points."neofoam.solvers"]`` (``module:run``) and
 Test a new method
 -----------------
 
-A reconstruction or advection scheme registered with NeoFOAM (for example through a
+An advection scheme registered with NeoFOAM (for example through a
 ``neofoam.plugins`` entry point) needs no change to the benchmark's code: add rows with
 it to ``runs.csv`` (and ``smoke.csv``), for example
-``n8_Serial_myScheme,n8,myScheme,Serial`` in ``reconstruction/circle``, and run them
+``myScheme_CFL01_n10_Serial,n10,0.1,myScheme,Serial`` in ``advection/discUniFlow``, and run them
 alone with ``--where method=myScheme``. Against the snapshot they are new cases, listed
 but not flagged.
 
@@ -240,4 +240,4 @@ from the case files; after changing a case, redraw and commit them:
 .. code-block:: bash
 
    pixi run python doc/_scripts/setup_sketches.py                  # all
-   pixi run python doc/_scripts/setup_sketches.py reconstruction/circle
+   pixi run python doc/_scripts/setup_sketches.py advection/discUniFlow
