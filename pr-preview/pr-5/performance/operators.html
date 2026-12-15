@@ -1,0 +1,354 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Equations" href="equations.html"><link rel="prev" title="Performance" href="index.html">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>Operators - NeoFOAM verification</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/performance.css?v=8b9ee833" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">NeoFOAM verification</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">NeoFOAM verification</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../getting_started.html">Getting started</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../single_phase/index.html">Single phase</a><input aria-label="Toggle navigation of Single phase" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../single_phase/cavity.html">singlePhase/cavity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single_phase/pitz_daily.html">singlePhase/pitzDaily</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single_phase/wind_around_buildings.html">singlePhase/windAroundBuildings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../single_phase/motor_bike.html">singlePhase/motorBike</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../multiphase/index.html">Multiphase</a><input aria-label="Toggle navigation of Multiphase" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../multiphase/circle.html">reconstruction/circle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../multiphase/disc_uni_flow.html">advection/discUniFlow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../multiphase/disc_uni_flow_testsuite.html">advection/discUniFlowTestsuite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../multiphase/static_drop.html">surfaceTension/staticDrop</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../multiphase/tilted_box.html">acceleration/tiltedBox</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Performance</a><input aria-label="Toggle navigation of Performance" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="equations.html">Equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="field_operations.html">Field operations</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/performance/operators.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="operators">
+<h1>Operators<a class="headerlink" href="#operators" title="Link to this heading">¶</a></h1>
+<section id="why-and-what-is-tested">
+<h2>Why and what is tested<a class="headerlink" href="#why-and-what-is-tested" title="Link to this heading">¶</a></h2>
+<p>The single terms of a transport equation: div, laplacian, grad and ddt, alone and combined,
+with the schemes a user would choose. A slow scheme shows up here before it is hidden in an
+equation.</p>
+</section>
+<section id="case">
+<h2>Case<a class="headerlink" href="#case" title="Link to this heading">¶</a></h2>
+<p>A field with a known derivative on the unit box with 16³, 32³ and 64³ cells. The charts show the
+assembly of the matrix, for grad the evaluation. <em>Fused</em> means that NeoN assembles div and
+laplacian in one loop. All backends have the same error against the analytical solution.</p>
+</section>
+<section id="speed">
+<h2>Speed<a class="headerlink" href="#speed" title="Link to this heading">¶</a></h2>
+<p>Million cells per second, longer is better, on a logarithmic axis. The line through a bar is the
+range over all meshes; if it goes beyond the filled dot, a mesh in between was the fastest.</p>
+<div class=nf-chart><div class=nf-legend><span><i class="nf-pybFoam"></i>OpenFOAM</span><span><i class="nf-Serial"></i>NeoN Serial</span><span><i class="nf-CPU"></i>NeoN CPU</span><span><i class="nf-GPU"></i>NeoN GPU</span></div><div class=nf-legend><span><s></s>smallest mesh (16³)</span><span><s class=nf-last></s>largest mesh (64³), also the bar and the number</span><span><u></u>slowest to fastest mesh</span></div><div class=nf-grid><div></div><div class=nf-ticks><span style="left:0%">1</span><span style="left:25%">10</span><span style="left:50%">100</span><span style="left:75%">1,000</span><span style="left:100%">10,000</span></div><b>div linear</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 100, 32³: 141, 64³: 138"><i class="nf-pybFoam" style="width:53.46%"></i><u style="left:49.99%;width:3.71%"></u><s style="left:49.99%"></s><s class=nf-last style="left:53.46%"></s><span style="left:53.70%">138</span></div><div class=nf-range title="NeoN Serial, 16³: 30, 32³: 36, 64³: 45"><i class="nf-Serial" style="width:41.22%"></i><u style="left:37.05%;width:4.17%"></u><s style="left:37.05%"></s><s class=nf-last style="left:41.22%"></s><span style="left:41.22%">45</span></div><div class=nf-range title="NeoN CPU, 16³: 41, 32³: 196, 64³: 236"><i class="nf-CPU" style="width:59.34%"></i><u style="left:40.42%;width:18.92%"></u><s style="left:40.42%"></s><s class=nf-last style="left:59.34%"></s><span style="left:59.34%">236</span></div><div class=nf-range title="NeoN GPU, 16³: 39, 32³: 278, 64³: 857"><i class="nf-GPU" style="width:73.32%"></i><u style="left:39.88%;width:33.44%"></u><s style="left:39.88%"></s><s class=nf-last style="left:73.32%"></s><span style="left:73.32%">857</span></div></div><b>div upwind</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 93, 32³: 127, 64³: 121"><i class="nf-pybFoam" style="width:52.08%"></i><u style="left:49.22%;width:3.37%"></u><s style="left:49.22%"></s><s class=nf-last style="left:52.08%"></s><span style="left:52.60%">121</span></div><div class=nf-range title="NeoN Serial, 16³: 28, 32³: 33, 64³: 40"><i class="nf-Serial" style="width:40.06%"></i><u style="left:36.27%;width:3.79%"></u><s style="left:36.27%"></s><s class=nf-last style="left:40.06%"></s><span style="left:40.06%">40</span></div><div class=nf-range title="NeoN CPU, 16³: 42, 32³: 193, 64³: 225"><i class="nf-CPU" style="width:58.81%"></i><u style="left:40.53%;width:18.28%"></u><s style="left:40.53%"></s><s class=nf-last style="left:58.81%"></s><span style="left:58.81%">225</span></div><div class=nf-range title="NeoN GPU, 16³: 42, 32³: 298, 64³: 997"><i class="nf-GPU" style="width:74.96%"></i><u style="left:40.64%;width:34.32%"></u><s style="left:40.64%"></s><s class=nf-last style="left:74.96%"></s><span style="left:74.96%">997</span></div></div><b>div linearUpwind</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 30, 32³: 35, 64³: 33"><i class="nf-pybFoam" style="width:37.81%"></i><u style="left:37.05%;width:1.66%"></u><s style="left:37.05%"></s><s class=nf-last style="left:37.81%"></s><span style="left:38.72%">33</span></div><div class=nf-range title="NeoN Serial, 16³: 12, 32³: 14, 64³: 15"><i class="nf-Serial" style="width:29.42%"></i><u style="left:27.25%;width:2.17%"></u><s style="left:27.25%"></s><s class=nf-last style="left:29.42%"></s><span style="left:29.42%">15</span></div><div class=nf-range title="NeoN CPU, 16³: 20, 32³: 82, 64³: 90"><i class="nf-CPU" style="width:48.90%"></i><u style="left:32.73%;width:16.17%"></u><s style="left:32.73%"></s><s class=nf-last style="left:48.90%"></s><span style="left:48.90%">90</span></div><div class=nf-range title="NeoN GPU, 16³: 22, 32³: 155, 64³: 414"><i class="nf-GPU" style="width:65.43%"></i><u style="left:33.34%;width:32.09%"></u><s style="left:33.34%"></s><s class=nf-last style="left:65.43%"></s><span style="left:65.43%">414</span></div></div><b>div limitedLinear 1</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 29, 32³: 36, 64³: 35"><i class="nf-pybFoam" style="width:38.67%"></i><u style="left:36.73%;width:2.14%"></u><s style="left:36.73%"></s><s class=nf-last style="left:38.67%"></s><span style="left:38.87%">35</span></div><div class=nf-range title="NeoN Serial, 16³: 14, 32³: 16, 64³: 18"><i class="nf-Serial" style="width:31.66%"></i><u style="left:28.94%;width:2.72%"></u><s style="left:28.94%"></s><s class=nf-last style="left:31.66%"></s><span style="left:31.66%">18</span></div><div class=nf-range title="NeoN CPU, 16³: 24, 32³: 95, 64³: 94"><i class="nf-CPU" style="width:49.38%"></i><u style="left:34.42%;width:15.02%"></u><s style="left:34.42%"></s><s class=nf-last style="left:49.38%"></s><span style="left:49.44%">94</span></div><div class=nf-range title="NeoN GPU, 16³: 25, 32³: 161, 64³: 372"><i class="nf-GPU" style="width:64.27%"></i><u style="left:34.90%;width:29.37%"></u><s style="left:34.90%"></s><s class=nf-last style="left:64.27%"></s><span style="left:64.27%">372</span></div></div><b>laplacian uncorrected</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 108, 32³: 175, 64³: 178"><i class="nf-pybFoam" style="width:56.26%"></i><u style="left:50.81%;width:5.44%"></u><s style="left:50.81%"></s><s class=nf-last style="left:56.26%"></s><span style="left:56.26%">178</span></div><div class=nf-range title="NeoN Serial, 16³: 35, 32³: 41, 64³: 49"><i class="nf-Serial" style="width:42.27%"></i><u style="left:38.51%;width:3.76%"></u><s style="left:38.51%"></s><s class=nf-last style="left:42.27%"></s><span style="left:42.27%">49</span></div><div class=nf-range title="NeoN CPU, 16³: 59, 32³: 252, 64³: 397"><i class="nf-CPU" style="width:64.96%"></i><u style="left:44.34%;width:20.62%"></u><s style="left:44.34%"></s><s class=nf-last style="left:64.96%"></s><span style="left:64.96%">397</span></div><div class=nf-range title="NeoN GPU, 16³: 61, 32³: 407, 64³: 1,070"><i class="nf-GPU" style="width:75.73%"></i><u style="left:44.66%;width:31.08%"></u><s style="left:44.66%"></s><s class=nf-last style="left:75.73%"></s><span style="left:75.73%">1,070</span></div></div><b>laplacian corrected</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 31, 32³: 38, 64³: 35"><i class="nf-pybFoam" style="width:38.56%"></i><u style="left:37.38%;width:2.06%"></u><s style="left:37.38%"></s><s class=nf-last style="left:38.56%"></s><span style="left:39.44%">35</span></div><div class=nf-range title="NeoN Serial, 16³: 13, 32³: 15, 64³: 16"><i class="nf-Serial" style="width:30.33%"></i><u style="left:28.06%;width:2.27%"></u><s style="left:28.06%"></s><s class=nf-last style="left:30.33%"></s><span style="left:30.33%">16</span></div><div class=nf-range title="NeoN CPU, 16³: 23, 32³: 90, 64³: 100"><i class="nf-CPU" style="width:50.05%"></i><u style="left:34.14%;width:15.91%"></u><s style="left:34.14%"></s><s class=nf-last style="left:50.05%"></s><span style="left:50.05%">100</span></div><div class=nf-range title="NeoN GPU, 16³: 25, 32³: 177, 64³: 412"><i class="nf-GPU" style="width:65.38%"></i><u style="left:35.10%;width:30.27%"></u><s style="left:35.10%"></s><s class=nf-last style="left:65.38%"></s><span style="left:65.38%">412</span></div></div><b>grad linear</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 68, 32³: 93, 64³: 89"><i class="nf-pybFoam" style="width:48.78%"></i><u style="left:45.86%;width:3.31%"></u><s style="left:45.86%"></s><s class=nf-last style="left:48.78%"></s><span style="left:49.16%">89</span></div><div class=nf-range title="NeoN Serial, 16³: 36, 32³: 55, 64³: 54"><i class="nf-Serial" style="width:43.37%"></i><u style="left:38.79%;width:4.64%"></u><s style="left:38.79%"></s><s class=nf-last style="left:43.37%"></s><span style="left:43.43%">54</span></div><div class=nf-range title="NeoN CPU, 16³: 49, 32³: 221, 64³: 236"><i class="nf-CPU" style="width:59.31%"></i><u style="left:42.27%;width:17.04%"></u><s style="left:42.27%"></s><s class=nf-last style="left:59.31%"></s><span style="left:59.31%">236</span></div><div class=nf-range title="NeoN GPU, 16³: 42, 32³: 301, 64³: 986"><i class="nf-GPU" style="width:74.84%"></i><u style="left:40.70%;width:34.15%"></u><s style="left:40.70%"></s><s class=nf-last style="left:74.84%"></s><span style="left:74.84%">986</span></div></div><b>grad cellLimited</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 29, 32³: 31, 64³: 31"><i class="nf-pybFoam" style="width:37.21%"></i><u style="left:36.50%;width:0.94%"></u><s style="left:36.50%"></s><s class=nf-last style="left:37.21%"></s><span style="left:37.44%">31</span></div><div class=nf-range title="NeoN Serial, 16³: 8.8, 32³: 11, 64³: 12"><i class="nf-Serial" style="width:26.92%"></i><u style="left:23.62%;width:3.30%"></u><s style="left:23.62%"></s><s class=nf-last style="left:26.92%"></s><span style="left:26.92%">12</span></div><div class=nf-range title="NeoN CPU, 16³: 15, 32³: 28, 64³: 25"><i class="nf-CPU" style="width:35.00%"></i><u style="left:29.73%;width:6.27%"></u><s style="left:29.73%"></s><s class=nf-last style="left:35.00%"></s><span style="left:36.00%">25</span></div><div class=nf-range title="NeoN GPU, 16³: 14, 32³: 28, 64³: 33"><i class="nf-GPU" style="width:37.80%"></i><u style="left:28.64%;width:9.16%"></u><s style="left:28.64%"></s><s class=nf-last style="left:37.80%"></s><span style="left:37.80%">33</span></div></div><b>div linear - laplacian</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 54, 32³: 71, 64³: 69"><i class="nf-pybFoam" style="width:45.98%"></i><u style="left:43.29%;width:3.01%"></u><s style="left:43.29%"></s><s class=nf-last style="left:45.98%"></s><span style="left:46.29%">69</span></div><div class=nf-range title="NeoN Serial, 16³: 19, 32³: 24, 64³: 25"><i class="nf-Serial" style="width:35.07%"></i><u style="left:31.90%;width:3.18%"></u><s style="left:31.90%"></s><s class=nf-last style="left:35.07%"></s><span style="left:35.07%">25</span></div><div class=nf-range title="NeoN CPU, 16³: 32, 32³: 134, 64³: 209"><i class="nf-CPU" style="width:58.01%"></i><u style="left:37.46%;width:20.55%"></u><s style="left:37.46%"></s><s class=nf-last style="left:58.01%"></s><span style="left:58.01%">209</span></div><div class=nf-range title="NeoN GPU, 16³: 35, 32³: 223, 64³: 523"><i class="nf-GPU" style="width:67.97%"></i><u style="left:38.51%;width:29.46%"></u><s style="left:38.51%"></s><s class=nf-last style="left:67.97%"></s><span style="left:67.97%">523</span></div></div><b>div upwind - laplacian</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 53, 32³: 67, 64³: 66"><i class="nf-pybFoam" style="width:45.54%"></i><u style="left:43.01%;width:2.65%"></u><s style="left:43.01%"></s><s class=nf-last style="left:45.54%"></s><span style="left:45.65%">66</span></div><div class=nf-range title="NeoN Serial, 16³: 18, 32³: 23, 64³: 24"><i class="nf-Serial" style="width:34.33%"></i><u style="left:31.46%;width:2.87%"></u><s style="left:31.46%"></s><s class=nf-last style="left:34.33%"></s><span style="left:34.33%">24</span></div><div class=nf-range title="NeoN CPU, 16³: 32, 32³: 131, 64³: 190"><i class="nf-CPU" style="width:56.95%"></i><u style="left:37.54%;width:19.41%"></u><s style="left:37.54%"></s><s class=nf-last style="left:56.95%"></s><span style="left:56.95%">190</span></div><div class=nf-range title="NeoN GPU, 16³: 37, 32³: 232, 64³: 560"><i class="nf-GPU" style="width:68.71%"></i><u style="left:39.18%;width:29.53%"></u><s style="left:39.18%"></s><s class=nf-last style="left:68.71%"></s><span style="left:68.71%">560</span></div></div><b>div upwind - laplacian, fused</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 52, 32³: 67, 64³: 67"><i class="nf-pybFoam" style="width:45.63%"></i><u style="left:42.87%;width:2.81%"></u><s style="left:42.87%"></s><s class=nf-last style="left:45.63%"></s><span style="left:45.68%">67</span></div><div class=nf-range title="NeoN Serial, 16³: 29, 32³: 40, 64³: 43"><i class="nf-Serial" style="width:40.84%"></i><u style="left:36.73%;width:4.11%"></u><s style="left:36.73%"></s><s class=nf-last style="left:40.84%"></s><span style="left:40.84%">43</span></div><div class=nf-range title="NeoN CPU, 16³: 52, 32³: 216, 64³: 344"><i class="nf-CPU" style="width:63.43%"></i><u style="left:42.87%;width:20.56%"></u><s style="left:42.87%"></s><s class=nf-last style="left:63.43%"></s><span style="left:63.43%">344</span></div><div class=nf-range title="NeoN GPU, 16³: 56, 32³: 372, 64³: 975"><i class="nf-GPU" style="width:74.72%"></i><u style="left:43.73%;width:30.99%"></u><s style="left:43.73%"></s><s class=nf-last style="left:74.72%"></s><span style="left:74.72%">975</span></div></div><b>div linearUpwind - laplacian</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 24, 32³: 28, 64³: 26"><i class="nf-pybFoam" style="width:35.27%"></i><u style="left:34.61%;width:1.67%"></u><s style="left:34.61%"></s><s class=nf-last style="left:35.27%"></s><span style="left:36.28%">26</span></div><div class=nf-range title="NeoN Serial, 16³: 9.8, 32³: 12, 64³: 12"><i class="nf-Serial" style="width:26.91%"></i><u style="left:24.79%;width:2.18%"></u><s style="left:24.79%"></s><s class=nf-last style="left:26.91%"></s><span style="left:26.97%">12</span></div><div class=nf-range title="NeoN CPU, 16³: 18, 32³: 68, 64³: 76"><i class="nf-CPU" style="width:47.04%"></i><u style="left:31.13%;width:15.92%"></u><s style="left:31.13%"></s><s class=nf-last style="left:47.04%"></s><span style="left:47.04%">76</span></div><div class=nf-range title="NeoN GPU, 16³: 20, 32³: 135, 64³: 304"><i class="nf-GPU" style="width:62.07%"></i><u style="left:32.62%;width:29.45%"></u><s style="left:32.62%"></s><s class=nf-last style="left:62.07%"></s><span style="left:62.07%">304</span></div></div><b>div linearUpwind - laplacian, fused</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 24, 32³: 28, 64³: 25"><i class="nf-pybFoam" style="width:35.01%"></i><u style="left:34.61%;width:1.71%"></u><s style="left:34.61%"></s><s class=nf-last style="left:35.01%"></s><span style="left:36.32%">25</span></div><div class=nf-range title="NeoN Serial, 16³: 12, 32³: 15, 64³: 16"><i class="nf-Serial" style="width:29.82%"></i><u style="left:27.33%;width:2.49%"></u><s style="left:27.33%"></s><s class=nf-last style="left:29.82%"></s><span style="left:29.82%">16</span></div><div class=nf-range title="NeoN CPU, 16³: 22, 32³: 86, 64³: 96"><i class="nf-CPU" style="width:49.60%"></i><u style="left:33.51%;width:16.08%"></u><s style="left:33.51%"></s><s class=nf-last style="left:49.60%"></s><span style="left:49.60%">96</span></div><div class=nf-range title="NeoN GPU, 16³: 24, 32³: 172, 64³: 408"><i class="nf-GPU" style="width:65.26%"></i><u style="left:34.48%;width:30.77%"></u><s style="left:34.48%"></s><s class=nf-last style="left:65.26%"></s><span style="left:65.26%">408</span></div></div><b>ddt + div linear - laplacian</b><div class=nf-axis><div class=nf-range title="OpenFOAM, 16³: 43, 32³: 58, 64³: 56"><i class="nf-pybFoam" style="width:43.71%"></i><u style="left:40.75%;width:3.27%"></u><s style="left:40.75%"></s><s class=nf-last style="left:43.71%"></s><span style="left:44.02%">56</span></div><div class=nf-range title="NeoN Serial, 16³: 18, 32³: 23, 64³: 24"><i class="nf-Serial" style="width:34.43%"></i><u style="left:31.17%;width:3.25%"></u><s style="left:31.17%"></s><s class=nf-last style="left:34.43%"></s><span style="left:34.43%">24</span></div><div class=nf-range title="NeoN CPU, 16³: 29, 32³: 125, 64³: 194"><i class="nf-CPU" style="width:57.22%"></i><u style="left:36.58%;width:20.64%"></u><s style="left:36.58%"></s><s class=nf-last style="left:57.22%"></s><span style="left:57.22%">194</span></div><div class=nf-range title="NeoN GPU, 16³: 33, 32³: 210, 64³: 509"><i class="nf-GPU" style="width:67.67%"></i><u style="left:37.80%;width:29.87%"></u><s style="left:37.80%"></s><s class=nf-last style="left:67.67%"></s><span style="left:67.67%">509</span></div></div></div></div>
+<p>All measured times are in <code class="docutils literal notranslate"><span class="pre">doc/_generated/performance/operators.csv</span></code>,
+also those for a vector field.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="equations.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Equations</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Performance</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2025, NeoFOAM authors
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Operators</a><ul>
+<li><a class="reference internal" href="#why-and-what-is-tested">Why and what is tested</a></li>
+<li><a class="reference internal" href="#case">Case</a></li>
+<li><a class="reference internal" href="#speed">Speed</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>
