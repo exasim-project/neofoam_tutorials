@@ -7,15 +7,22 @@ OpenTelemetry span ``<operator>.<form>`` in ``telemetry/`` is the call without t
 ``errors.csv`` gets the errors against the analytical solution (implicit: of A T - b).
 ``executor`` in ``system/controlDict`` selects ``pybFoam`` (OpenFOAM's operators) or a NeoN
 executor (``Serial``, ``CPU``, ``GPU``).
+
+Under ``mpirun ... -parallel`` every span starts and ends with all ranks (a barrier), and
+``errors.csv`` holds the errors over all ranks. ``writeValues true`` in ``system/controlDict``
+writes each rank's operator values and global cell ids to ``values/rank<N>.npz``; ``threads``
+are a rank's Kokkos host threads (the CPU executor's), 0 all hardware threads.
 """
 
 import csv
+import ctypes
 import sys
 from pathlib import Path
 from typing import Annotated, Any, Callable, NamedTuple, Optional
 
 import numpy as np
 import pybFoam as pyf
+from foamlib import FoamFile
 from neofoam import Depends, Solver, field, telemetry
 from neofoam import neofoam_bindings as nfb
 from neofoam.foam.initialization import create_time_mesh
@@ -112,6 +119,11 @@ class NeoNOperators:
     """NeoN's exp and imp operators; every call returns when the (GPU) kernels are done."""
 
     def __init__(self, foam_time: Any, executor: str, t: Any) -> None:
+        threads = FoamFile("system/controlDict").get("threads", 0)
+        if threads:
+            # Kokkos starts as many threads as OpenMP: nn.initialize drops --kokkos-num-threads,
+            # and OMP_NUM_THREADS is read before a row's value could be set
+            ctypes.CDLL("libgomp.so.1").omp_set_num_threads(threads)
         ensure_neon_initialized(["operatorBenchmark"])
         import neon._neon as nn
 
@@ -180,6 +192,44 @@ class NeoNOperators:
         return (np.asarray(result.copy_to_host()).T / volumes).T
 
 
+class ErrorPart(NamedTuple):
+    """The error of one rank's cells: their number, sum of squares and maximum."""
+
+    cells: int
+    squares: float
+    maximum: float
+
+
+def reduce_errors(parts: list[ErrorPart]) -> tuple[int, float, float]:
+    """The cells, L2 and max error over all ranks (the box's cells are all the same size)."""
+    cells = sum(part.cells for part in parts)
+    l2 = np.sqrt(sum(part.squares for part in parts) / cells)
+    return cells, float(l2), max(part.maximum for part in parts)
+
+
+def barrier() -> None:
+    """Wait for every rank: pybFoam binds no MPI barrier, an allreduce waits as well."""
+    if pyf.Pstream.parRun():
+        pyf.gMax(pyf.scalarField([0.0]))
+
+
+def gathered(value: float) -> list[float]:
+    """*value* of every rank, in rank order: an allreduce per rank, pybFoam binds no gather."""
+    rank = pyf.Pstream.myProcNo()
+    return [
+        pyf.gMax(pyf.scalarField([value if other == rank else -pyf.GREAT]))
+        for other in range(pyf.Pstream.nProcs())
+    ]
+
+
+def global_cells(cells: int) -> Any:
+    """The global id of each of this rank's cells: decomposePar's ``cellProcAddressing``."""
+    if not pyf.Pstream.parRun():
+        return np.arange(cells)
+    path = Path(f"processor{pyf.Pstream.myProcNo()}/constant/polyMesh/cellProcAddressing")
+    return np.asarray(FoamFile(path)[None])
+
+
 def analytical(centres: Any) -> dict[str, Any]:
     """T and its div(U T), laplacian, grad and ddt (from T/2 a time step of 1 ago)."""
     s, c = np.sin(np.pi * centres).T, np.cos(np.pi * centres).T
@@ -237,8 +287,11 @@ def add_operation(name: str, form: str) -> None:
 
     @operatorBenchmark.operation(name=f"{name}_{form}")  # type: ignore[untyped-decorator]
     def call(self: Any, operators: Any) -> None:
+        # the barriers time every rank from the same start to the end of the slowest one
+        barrier()
         with telemetry.span(f"{name}.{form}"):
             getattr(operators, form)(OPERATORS[name])
+            barrier()
 
 
 for _name, _operator in OPERATORS.items():
@@ -246,21 +299,35 @@ for _name, _operator in OPERATORS.items():
         add_operation(_name, _form)
 
 
+def error_over_ranks(values: Any, expected: Any) -> tuple[int, float, float]:
+    """The cells, L2 and max error of *values* against *expected*, over all ranks."""
+    error = np.linalg.norm(values - expected, axis=1)
+    part = (len(error), float(np.sum(error**2)), float(error.max()))
+    ranks = zip(*(gathered(quantity) for quantity in part), strict=True)
+    return reduce_errors([ErrorPart(int(cells), squares, top) for cells, squares, top in ranks])
+
+
 @operatorBenchmark.operation()  # type: ignore[untyped-decorator]
 def write_errors(self: Any, operators: Any, exact: Any) -> None:
+    rows, values = [], {}
+    for name, operator in OPERATORS.items():
+        expected = operator.combine(exact.__getitem__)
+        expected = expected.reshape(len(expected), -1)
+        if operator.field == "V":
+            expected = (expected[:, :, None] * DIRECTION).reshape(len(expected), -1)
+        for form in operator.forms:
+            values[f"{name}.{form}"] = operators.values(operator, form).reshape(expected.shape)
+            rows.append([name, form, *error_over_ranks(values[f"{name}.{form}"], expected)])
+    Path("values").mkdir(exist_ok=True)
+    if FoamFile("system/controlDict").get("writeValues", False):
+        cells = global_cells(len(exact["T"]))
+        np.savez(f"values/rank{pyf.Pstream.myProcNo()}.npz", cells=cells, **values)
+    if not pyf.Pstream.master():
+        return
     with Path("errors.csv").open("w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["operator", "form", "cells", "l2_error", "max_error"])
-        for name, operator in OPERATORS.items():
-            expected = operator.combine(exact.__getitem__)
-            expected = expected.reshape(len(expected), -1)
-            if operator.field == "V":
-                expected = (expected[:, :, None] * DIRECTION).reshape(len(expected), -1)
-            for form in operator.forms:
-                values = operators.values(operator, form).reshape(expected.shape)
-                error = np.linalg.norm(values - expected, axis=1)
-                l2 = np.sqrt(np.mean(error**2))  # the box's cells are all the same size
-                writer.writerow([name, form, len(error), l2, error.max()])
+        writer.writerows(rows)
 
 
 @operatorBenchmark.execution_graph_step  # type: ignore[untyped-decorator]
@@ -281,7 +348,7 @@ def execution_graph(self: Any, domain_name: Optional[str] = None) -> tuple[StepB
 def run(argv: list[str]) -> None:
     """Run the benchmark on the case in the working directory."""
     telemetry.configure(case_dir=Path.cwd())
-    solver = operatorBenchmark.instantiate(argv=["operatorBenchmark"])
+    solver = operatorBenchmark.instantiate(argv=["operatorBenchmark", *argv[1:]])
     ctx = solver.initialize()
     DAGResolver().resolve(*solver.execution_graph()).operations.run(ctx)
     telemetry.shutdown()

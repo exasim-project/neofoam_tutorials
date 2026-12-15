@@ -4,12 +4,16 @@
 """Time and error of div, laplacian, grad and their combinations, OpenFOAM (pybFoam) against NeoN.
 
 Every row of runs.csv runs the solver ``operator_benchmark.py`` on a mesh of mesh.csv (n^3
-cells) with a div, a laplacian and a grad scheme. ``python study.py`` runs the study into
-``results/work``: ``operators.csv``, ``convergence.png`` and ``performance.png``.
+cells) with a div, a laplacian and a grad scheme; a row of parallel.csv runs it decomposed on
+``np`` ranks. ``python study.py`` runs the study into ``results/work``: ``operators.csv``,
+``equality.csv``, ``convergence.png`` and ``performance.png``. It stops when a decomposed run's
+values are not the serial run's, unless the panel is a ``KNOWN_FAILURES`` entry.
 """
 
+import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import numpy as np
 import pandas as pd
@@ -73,6 +77,10 @@ PANELS: tuple[tuple[str, str, dict[str, str]], ...] = (
     ("vector: grad cellLimited", "gradV", CELL_LIMITED),
     ("vector: div linear - laplacian", "divLaplacianV", {}),
 )
+#: decomposed values differ from serial ones by round-off: relative to the operator's peak
+TOLERANCE = 1e-10
+#: (panel, form, backend, np) whose decomposed values are not serial ones on the measured NeoN
+KNOWN_FAILURES: set[tuple[str, str, str, int]] = set()
 SOLVER = "{study_dir}/../../../src/neofoam_tutorials/solvers/operator_benchmark.py"
 # Snakemake sets OMP_NUM_THREADS=1: without it NeoN's CPU executor takes every hardware thread.
 # OpenFOAM's temporaries stay in the process (NeoN's are in its Umpire pool): by default malloc
@@ -86,10 +94,17 @@ ENVIRONMENT = (
 meshes = (from_template("mesh") | configs(CELLS) | run("blockMesh", outputs=[MESH])).over(
     "mesh.csv"
 )
-benchmark = (
+case = (
     from_template("case")
     | take(MESH, by="mesh")
-    | patch("system/controlDict", {"executor": param("backend")})
+    | patch(
+        "system/controlDict",
+        {
+            "executor": param("backend"),
+            "writeValues": param("values"),
+            "threads": param("threads"),
+        },
+    )
     | patch(
         "system/fvSchemes",
         {
@@ -106,18 +121,108 @@ benchmark = (
         "system/fvSolution",
         {"solvers.T.optimize": param("optimize"), "solvers.V.optimize": param("optimize")},
     )
-    | run(*ENVIRONMENT, "python", SOLVER, outputs=["errors.csv", "telemetry/"])
-).over("runs.csv")
+)
+OUTPUTS = ["errors.csv", "telemetry/", "values/"]
+benchmark = (case | run(*ENVIRONMENT, "python", SOLVER, outputs=OUTPUTS)).over("runs.csv")
+# OpenFOAM refuses -parallel on one rank: the decomposed runs have a table of their own
+decomposed = (
+    case
+    | patch(
+        "system/decomposeParDict",
+        {"numberOfSubdomains": param("np"), "coeffs.n": param("subdomains")},
+    )
+    | run("decomposePar")
+    # the ranks share one GPU and OpenMPI is not CUDA-aware: halos go through the host (until G3)
+    | run(
+        *ENVIRONMENT,
+        "NEON_FORCE_HOST_BUFFER=1",
+        "python",
+        SOLVER,
+        "-parallel",
+        outputs=OUTPUTS,
+        np=param("np"),
+    )
+).over("parallel.csv")
 
 
-def median_seconds(case: Path) -> pd.DataFrame:
-    """The median duration of the ``<operator>.<form>`` spans in the case's ``telemetry``."""
-    spans = pd.DataFrame(telemetry.load_spans(case))
-    spans = spans[spans["name"].str.endswith((".explicit", ".implicit"))]
-    spans[["operator", "form"]] = spans["name"].str.split(".", expand=True).to_numpy()
+def median_seconds(spans: pd.DataFrame) -> pd.DataFrame:
+    """The median over the calls of the slowest rank's ``<operator>.<form>`` span."""
+    spans = spans[spans["name"].str.endswith((".explicit", ".implicit"))].copy()
+    spans["rank"] = [resource["attributes"]["mpi.rank"] for resource in spans["resource"]]
+    spans = spans.sort_values("start_time")
+    spans["call"] = spans.groupby(["rank", "name"]).cumcount()
     duration = pd.to_datetime(spans["end_time"]) - pd.to_datetime(spans["start_time"])
     spans["seconds"] = duration.dt.total_seconds()
-    return spans.groupby(["operator", "form"], as_index=False)["seconds"].median()
+    slowest = spans.groupby(["name", "call"], as_index=False)["seconds"].max()
+    slowest[["operator", "form"]] = slowest["name"].str.split(".", expand=True).to_numpy()
+    return slowest.groupby(["operator", "form"], as_index=False)["seconds"].median()
+
+
+def merge_ranks(ranks: list[Mapping[str, Any]]) -> dict[str, Any]:
+    """The values of all *ranks*, each cell at its global id ``cells``."""
+    cells = np.concatenate([rank["cells"] for rank in ranks])
+    order = np.argsort(cells)
+    if not np.array_equal(cells[order], np.arange(len(cells))):
+        raise ValueError(f"the ranks' cells are no permutation of 0..{len(cells) - 1}")
+    keys = [key for key in ranks[0] if key != "cells"]
+    return {key: np.concatenate([rank[key] for rank in ranks])[order] for key in keys}
+
+
+def relative_difference(values: Any, reference: Any) -> float:
+    """The largest difference of *values* from *reference*, relative to the largest of it."""
+    return float(np.abs(values - reference).max() / np.abs(reference).max())
+
+
+def read_values(path: Path) -> dict[str, Any]:
+    """The values of a run's ``values/rank<N>.npz``, merged over the ranks."""
+    ranks = sorted(path.glob("values/rank*.npz"), key=lambda file: int(file.stem[4:]))
+    return merge_ranks([dict(np.load(file)) for file in ranks])
+
+
+def differences(runs: pd.DataFrame) -> pd.DataFrame:
+    """Each decomposed run's difference from the serial run of its mesh, backend and schemes."""
+    written = runs[runs["values"].astype(str).str.lower() == "true"]
+    same = ["mesh", "backend", *DEFAULT]
+    pairs = written[written["np"] > 1].merge(written[written["np"] == 1], on=same)
+    rows = []
+    for _, pair in pairs.iterrows():
+        serial = read_values(Path(pair["path_y"]))
+        for key, values in read_values(Path(pair["path_x"])).items():
+            operator, form = key.split(".")
+            difference = relative_difference(values, serial[key])
+            rows.append(
+                {
+                    **pair[same],
+                    "np": pair["np_x"],
+                    "operator": operator,
+                    "form": form,
+                    "difference": difference,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def equality_table(difference: pd.DataFrame) -> pd.DataFrame:
+    """A row per PANELS entry, form, backend and np: the largest difference, if it is known."""
+    rows = []
+    for title, operator, schemes in PANELS:
+        case = difference[difference["operator"] == operator]
+        for key, scheme in (DEFAULT | schemes).items():
+            case = case[case[key] == scheme]
+        for (form, backend, ranks), group in case.groupby(["form", "backend", "np"]):
+            largest = group["difference"].max()
+            rows.append(
+                {
+                    "panel": title,
+                    "form": form,
+                    "backend": backend,
+                    "np": ranks,
+                    "difference": largest,
+                    "equal": largest < TOLERANCE,
+                    "known": (title, form, backend, ranks) in KNOWN_FAILURES,
+                }
+            )
+    return pd.DataFrame(rows)
 
 
 def plot_panels(results: pd.DataFrame, quantity: str, label: str) -> Figure:
@@ -141,7 +246,7 @@ def plot_panels(results: pd.DataFrame, quantity: str, label: str) -> Figure:
                 axis.loglog(
                     line["n"], line[quantity], marker="o", markersize=14 - 3.5 * i, label=name
                 )
-            if quantity == "l2_error":
+            if quantity == "l2_error" and not line.empty:  # a study of some backends
                 for order, style in ((1, "k--"), (2, "k:")):
                     slope = line[quantity].iloc[0] * (cells[0] / np.array(cells)) ** order
                     axis.loglog(cells, slope, style, label=f"order {order}")
@@ -157,33 +262,49 @@ def plot_panels(results: pd.DataFrame, quantity: str, label: str) -> Figure:
 def compare(
     runs: Annotated[Runs, "errors.csv"],
     table: Annotated[Path, Out("operators.csv")],
+    equality: Annotated[Path, Out("equality.csv")],
     convergence: Annotated[Path, Out("convergence.png")],
     performance: Annotated[Path, Out("performance.png")],
 ) -> None:
-    """Gather every run with its convergence order; plot error and time over the mesh."""
+    """Gather every run with its convergence order; plot error and time over the mesh.
+
+    Stops when a decomposed run's values are not the serial run's (Snakemake then removes them).
+    """
+    for each in runs:
+        each.setdefault("np", 1)  # runs.csv's runs are serial
     results = pd.concat(
         pd.read_csv(Path(each["path"]) / "errors.csv")
-        .merge(median_seconds(Path(each["path"])))
-        .assign(**{key: each[key] for key in ("backend", *DEFAULT)})
+        .merge(median_seconds(pd.DataFrame(telemetry.load_spans(each["path"]))))
+        .assign(**{key: each[key] for key in ("backend", "np", "threads", *DEFAULT)})
         for each in runs
     )
     results["n"] = results["cells"].pow(1 / 3).round().astype(int)
-    line = ["operator", *DEFAULT, "form", "backend"]
+    line = ["operator", *DEFAULT, "form", "backend", "np", "threads"]
     results = results.sort_values([*line, "n"])
     ratios = results.groupby(line)[["l2_error", "n"]].shift()
     results["order"] = np.log(ratios["l2_error"] / results["l2_error"]) / np.log(
         results["n"] / ratios["n"]
     )
     results.to_csv(table, index=False)
+    checked = equality_table(differences(pd.DataFrame(runs).astype({"np": int})))
+    checked.to_csv(equality, index=False)
 
-    plot_panels(results, "seconds", "time per call [s]").savefig(performance, dpi=130)
-    plot_panels(results, "l2_error", "L2 error against the analytical solution").savefig(
+    serial = results[results["np"] == 1]
+    plot_panels(serial, "seconds", "time per call [s]").savefig(performance, dpi=130)
+    plot_panels(serial, "l2_error", "L2 error against the analytical solution").savefig(
         convergence, dpi=130
     )
+    wrong = checked[~checked["equal"] & ~checked["known"]]
+    if not wrong.empty:
+        raise ValueError(f"decomposed values are not the serial ones:\n{wrong.to_string()}")
 
 
-study = Study(meshes >> benchmark >> compare, base_dir=HERE)
+study = Study(meshes >> (benchmark & decomposed) >> compare, base_dir=HERE)
 
 if __name__ == "__main__":
-    # one run at a time: parallel runs would share the cores and the GPU being timed
-    study.run(HERE / "results" / "work", jobs=1)
+    # one run at a time: parallel runs would share the cores and the GPU being timed. jobs
+    # are the cores of the largest run; the profile's resource lets Snakemake start one run.
+    os.environ["SNAKEMAKE_PROFILE"] = str(HERE / "profile")
+    # OpenMPI binds up to 2 ranks to a core each: the CPU executor's threads would share it
+    os.environ["OMPI_MCA_hwloc_base_binding_policy"] = "none"
+    study.run(HERE / "results" / "work", jobs=8)

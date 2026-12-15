@@ -1,0 +1,5 @@
+# One run at a time (study.py): every rule takes the only "run" there is.
+resources:
+  - run=1
+default-resources:
+  - run=1
