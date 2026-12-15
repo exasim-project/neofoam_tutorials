@@ -1,0 +1,13 @@
+id,mesh,adjustTimeStep,executor
+adaptive_x1_Serial,x1,yes,Serial
+adaptive_x1_CPU,x1,yes,CPU
+adaptive_x1_GPU,x1,yes,GPU
+adaptive_x2_Serial,x2,yes,Serial
+adaptive_x2_CPU,x2,yes,CPU
+adaptive_x2_GPU,x2,yes,GPU
+fixed_x1_Serial,x1,no,Serial
+fixed_x1_CPU,x1,no,CPU
+fixed_x1_GPU,x1,no,GPU
+fixed_x2_Serial,x2,no,Serial
+fixed_x2_CPU,x2,no,CPU
+fixed_x2_GPU,x2,no,GPU

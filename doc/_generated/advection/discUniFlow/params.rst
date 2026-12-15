@@ -7,20 +7,20 @@
      - Values
      - Smoke run
    * - Mesh
-     - cells per side n (n × n; ``blockMeshDict`` blocks); n80 … n320 commented out
-     - 10, 20, 40
-     - 10
+     - a row of ``mesh.csv``: the cells of the ``blockMeshDict`` blocks
+     - n10, n20, n40
+     - n10
    * - CFL (``maxAlphaCo``)
      - interface Courant number; sets the fixed dt
      - 0.1, 0.5
      - 0.1
-   * - Executor
-     - NeoN backend (``controlDict`` ``executor``)
-     - Serial, CPU (OpenMP), GPU (CUDA)
-     - Serial
    * - Method
-     - interface advection (``fvSolution`` ``advectionScheme``)
+     - the interface scheme (``fvSolution``)
      - isoAdvector, MULES
      - all
+   * - Executor
+     - NeoN backend (``controlDict`` ``executor``)
+     - Serial, CPU, GPU
+     - Serial
 
-**36 cases** (3 × 2 × 3 × 2); the smoke run (``--smoke``) has 2. The raw payloads are in ``benchmarks/advection/discUniFlow/benchmark.yaml``.
+**36 cases**, the rows of ``benchmarks/advection/discUniFlow/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 2.

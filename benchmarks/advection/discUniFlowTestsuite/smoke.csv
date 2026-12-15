@@ -1,0 +1,3 @@
+id,mesh,method,executor
+isoAdvector_n100x60_Serial,n100x60,isoAdvector,Serial
+MULES_n100x60_Serial,n100x60,MULES,Serial

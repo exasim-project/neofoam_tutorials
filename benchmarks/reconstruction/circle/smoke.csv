@@ -1,0 +1,3 @@
+id,mesh,method,executor
+n8_Serial_gradAlpha,n8,gradAlpha,Serial
+n16_Serial_gradAlpha,n16,gradAlpha,Serial

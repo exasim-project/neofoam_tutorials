@@ -9,7 +9,7 @@ paths:
 ## Placement
 
 - `test/` tests only the package and mirrors `src/neofoam_tutorials/` 1:1: `metrics.py` → `test/test_metrics.py`, `suite/changes.py` → `test/suite/test_changes.py`.
-- A benchmark's own tests (its `metrics.py`, its `benchmark.yaml`) live next to it: `benchmarks/<category>/<name>/test_*.py`.
+- A benchmark's own tests (its `study.py`, its tables) live next to it: `benchmarks/<category>/<name>/test_*.py`.
 - No tests of the committed reference data: the benchmarks show results, they do not judge them.
 - Integration/e2e tests are named for the scenario (`test_neon_turbulence_parity.py`), never reusing a source-module name.
 - Prefer the lowest level that can prove the behavior — no solver run for a config check.

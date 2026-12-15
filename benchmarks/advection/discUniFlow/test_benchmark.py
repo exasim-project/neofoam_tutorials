@@ -1,18 +1,23 @@
-"""The discUniFlow benchmark's smoke variants."""
+"""The discUniFlow benchmark's smoke runs (``smoke.csv``), as ``study.py --smoke`` reads them."""
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
-
-from neofoam_tutorials.suite.benchmark import dimensions, load
 
 PAPER = Path(__file__).resolve().parent
 
 
-def test_smoke_run_sweeps_the_coarsest_mesh_one_cfl_serial_and_both_methods() -> None:
-    dims = dimensions(load(PAPER), smoke=True)
+def _rows(table: str) -> list[dict[str, str]]:
+    with (PAPER / table).open(newline="") as file:
+        return list(csv.DictReader(file))
 
-    assert list(dims["mesh"]) == ["n10"]
-    assert dims["control_dict_config"] == {"CFL01": {"maxAlphaCo": 0.1}}
-    assert list(dims["neo_n_control_config"]) == ["Serial"]
-    assert list(dims["advection_scheme_config"]) == ["isoAdvector", "MULES"]
+
+def test_smoke_run_sweeps_the_coarsest_mesh_one_cfl_serial_and_both_methods() -> None:
+    smoke = _rows("smoke.csv")
+
+    assert {row["mesh"] for row in smoke} == {"n10"}
+    assert {row["maxAlphaCo"] for row in smoke} == {"0.1"}
+    assert {row["executor"] for row in smoke} == {"Serial"}
+    assert [row["method"] for row in smoke] == ["isoAdvector", "MULES"]
+    assert all(row in _rows("runs.csv") for row in smoke)

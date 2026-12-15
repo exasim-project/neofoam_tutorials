@@ -7,12 +7,12 @@
      - Values
      - Smoke run
    * - Mesh
-     - cells per side n (n × n; ``blockMeshDict`` blocks)
-     - 16, 32, 64
-     - 16
+     - a row of ``mesh.csv``: the cells of the ``blockMeshDict`` blocks
+     - n16, n32, n64
+     - n16
    * - Executor
      - NeoN backend (``controlDict`` ``executor``)
-     - Serial, CPU (OpenMP), GPU (CUDA)
+     - Serial, CPU, GPU
      - Serial
 
-**9 cases** (3 × 3); the smoke run (``--smoke``) has 1. The raw payloads are in ``benchmarks/acceleration/tiltedBox/benchmark.yaml``.
+**9 cases**, the rows of ``benchmarks/acceleration/tiltedBox/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 1.

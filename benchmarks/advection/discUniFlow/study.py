@@ -1,20 +1,67 @@
-"""The discUniFlow plots: E1 vs n per CFL, E1 vs CFL per method, the time per step.
+"""Disc in uniform flow (arXiv 1801.05382 sec. 4.2.1, numufoam's discUniFlow).
 
-numufoam's error.csv (isoAlpha, plicRDF, MULES; dashed) is the reference: its MULES is
-the same scheme up to the interface normal's gradient, its isoAlpha and plicRDF are
-other reconstructions than NeoFOAM's gradAlpha, so only their trends compare.
+A disc of radius 0.2 translated by U = (1, 1) from (0.25, 0.25) for t = 0.5 in the unit
+square. TwoPhaseFlow's advectorVoF on NeoFOAM (NeoN isoAdvector with gradAlpha, NeoN MULES)
+on every mesh of mesh.csv, CFL (maxAlphaCo), method and executor of runs.csv; the errors are
+TwoPhaseFlow's volumeFractionError at t = 0.5. numufoam's finer meshes (n80, n160, n320: ~20
+MB per case, Serial 1-4 min per CFL) and other CFLs (0.05, 0.2) are rows of mesh.csv and
+runs.csv; numufoam's errors (reference/numufoam.csv) are the reference.
 """
 
 from pathlib import Path
+from typing import Annotated
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from neofoam.tooling.casebuild import param
+from neofoam.tooling.study import Out, Runs, Study
 
+from neofoam_tutorials.metrics import table_errors
+from neofoam_tutorials.study import gather, main, merged, meshes, solve
 from neofoam_tutorials.suite.plots import save
 
+HERE = Path(__file__).parent
+LABELS = ["method", "CFL", "mesh", "executor"]
+#: the solver's volumeFractionError.dat (Tadv and the mesh columns; its Eshape, Emass,
+#: Ebound are replaced) and timing.dat, then the postProcess tables of
+#: case/system/postProcess.yaml (Eshape, mass, mass0, alpha_min, alpha_max)
+TABLES = [
+    "postProcessing/volumeFractionError/0/volumeFractionError.dat",
+    "postProcessing/volumeFractionError/0/timing.dat",
+    "postProcessing/Eshape.csv",
+    "postProcessing/mass.csv",
+    "postProcessing/mass0.csv",
+    "postProcessing/alpha_min.csv",
+    "postProcessing/alpha_max.csv",
+]
 MARKERS = {"Serial": "o", "CPU": "s", "GPU": "^"}
 COLOURS = {"isoAdvector": "C0", "MULES": "C1"}
 REFERENCE = {"isoAlpha": "0.6", "plicRDF": "0.35", "MULES": "k"}
+
+
+def history(case: Path) -> pd.DataFrame:
+    """The case's tables, with TwoPhaseFlow's Emass and Ebound derived from them."""
+    return table_errors(merged(case, TABLES))
+
+
+def compare(
+    runs: Annotated[Runs, "log.solver"],
+    results: Annotated[Path, Out("results.csv")],
+    histories: Annotated[Path, Out("histories.csv")],
+) -> None:
+    """Gather every run; its CFL named as the snapshot names it: 0.1 is ``CFL01``."""
+    named = [each | {"CFL": "CFL" + each["maxAlphaCo"].replace(".", "")} for each in runs]
+    gather(named, LABELS, history, results, histories)
+
+
+def study(table: str) -> Study:
+    cells = {"blocks": [{"cells": [param("n"), 1, param("n")]}]}
+    patches = {
+        "system/controlDict": {"executor": param("executor"), "maxAlphaCo": param("maxAlphaCo")},
+        "system/fvSolution": {"advectionScheme": param("method")},
+    }
+    runs = solve("advectorvof", patches, table)
+    return Study(meshes(cells) >> runs >> compare, base_dir=HERE)
 
 
 def _cfl(label: str) -> float:
@@ -109,10 +156,20 @@ def time_per_step(results: pd.DataFrame) -> plt.Figure:
     return fig
 
 
-def plot(results: pd.DataFrame, references: dict[str, pd.DataFrame], out: Path) -> None:
-    results = _with_n(results)
+def charts(work: Path, references: dict[str, pd.DataFrame], out: Path) -> None:
+    """E1 vs n per CFL, E1 vs CFL per method, the time per step.
+
+    numufoam's error.csv (isoAlpha, plicRDF, MULES; dashed) is the reference: its MULES is
+    the same scheme up to the interface normal's gradient, its isoAlpha and plicRDF are
+    other reconstructions than NeoFOAM's gradAlpha, so only their trends compare.
+    """
+    results = _with_n(pd.read_csv(work / "results.csv"))
     reference = _with_n(references["numufoam"])
     reference = reference[reference["n"].isin(results["n"]) & reference["CFL"].isin(results["CFL"])]
     save(error_vs_n(results, reference), out / "E1_vs_n")
     save(error_vs_cfl(results, reference), out / "E1_vs_CFL")
     save(time_per_step(results), out / "time_per_step")
+
+
+if __name__ == "__main__":
+    main(study, HERE)

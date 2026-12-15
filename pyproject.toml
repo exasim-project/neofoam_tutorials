@@ -13,13 +13,11 @@ dependencies = ["neofoam"]
 [project.entry-points."neofoam.solvers"]
 reconstructInterface = "neofoam_tutorials.solvers.reconstruct_interface:run"
 advectorVoF = "neofoam_tutorials.solvers.advector_vof:run"
-incompressibleVoFNeoNSweep = "neofoam_tutorials.solvers.vof_neon:run"
 incompressibleFluidNeoNSweep = "neofoam_tutorials.solvers.fluid_neon:run"
 
 [project.entry-points."neofoam.region_solvers"]
 reconstructInterface = "neofoam_tutorials.solvers.reconstruct_interface:reconstructInterface"
 advectorVoF = "neofoam_tutorials.solvers.advector_vof:advectorVoF"
-incompressibleVoFNeoNSweep = "neofoam_tutorials.solvers.vof_neon:incompressibleVoFNeoNSweep"
 incompressibleFluidNeoNSweep = "neofoam_tutorials.solvers.fluid_neon:incompressibleFluidNeoNSweep"
 
 # NeoFOAM members the benchmarks use: the setAlphaPlane and setAlphaSamples preprocess tools

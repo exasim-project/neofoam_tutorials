@@ -32,42 +32,33 @@ Run benchmarks
 
 .. code-block:: bash
 
-   pixi run benchmark benchmarks/reconstruction/circle --smoke   # one benchmark, smoke subset
-   pixi run benchmark benchmarks/reconstruction/circle           # its full sweep
-   pixi run benchmark benchmarks --smoke                         # every benchmark
+   pixi run benchmark benchmarks/acceleration/tiltedBox --smoke   # one benchmark, smoke rows
+   pixi run benchmark benchmarks/acceleration/tiltedBox           # all its rows
+   pixi run benchmark benchmarks --smoke                          # every benchmark
 
-``FOLDER`` may hold several benchmarks; every ``benchmark.yaml`` below it is run.
+``FOLDER`` may hold several benchmarks; each ``study.py`` below it runs, which is the same as
+``python study.py [OPTIONS]`` in the benchmark's folder (with OpenFOAM-v2406 sourced).
 Options:
 
 ``--smoke``
-   Run the benchmark's ``smoke`` subset, which finishes in seconds.
-``--method NAME``
-   Run method ``NAME`` instead of the variants of the method dimension. Repeatable.
-``-c N``
+   Run the rows of ``smoke.csv`` instead of ``runs.csv``; they finish in seconds.
+``--where COLUMN=VALUE``
+   Keep the rows whose ``COLUMN`` is ``VALUE``; repeatable (``--where method=MULES``).
+``-j N``
    The number of Snakemake cores (default 4).
 
-The command prints the one Snakemake command it runs, for example:
-
-.. code-block:: text
-
-   snakemake -s results/reconstruction/circle/Snakefile -d results/reconstruction/circle -c 4 report.md
-
-Inside the pixi environment, with OpenFOAM-v2406 sourced, this command alone
-reproduces the run. Snakemake reruns only what changed. It does not track the solver's
-source code, so after changing a method, add ``--forcerun solve``. The command targets
-``report.md``: once the cases are removed, a changed ``plots.py``, reference table or
-snapshot reruns ``compare``, ``plots`` and ``report`` only (``--forcerun plots`` redraws
-the plots), as they read the collected tables, never the case folders. Snakemake's default
-target ``all`` also wants every case and would rerun the solvers.
-
-The command exits non-zero if a workflow failed. The results are not judged: a
-**drastic change** against the documentation's snapshot is flagged in ``changes.json``
-and in the report, and never fails the workflow (see `Changes against the snapshot`_).
+A study is NeoFOAM's ``neofoam.tooling.study``: it writes a ``Snakefile`` into the
+benchmark's ``results/work/`` (gitignored) and runs it there, so a rerun only redoes
+what changed; it does not track the solver's source code, so after changing a method
+remove the runs (``results/work/runs/runs``). The command exits non-zero if a run failed.
+The singlePhase benchmarks still run the older ``benchmark.yaml`` sweep
+(``python -m neofoam_tutorials.run``, its options ``--smoke``, ``--method NAME``, ``-c N``),
+into ``results/<category>/<name>/``.
 
 Outputs
 -------
 
-Each benchmark writes to ``results/<category>/<name>/`` (gitignored):
+Each benchmark writes to its ``results/work/``:
 
 .. list-table::
    :header-rows: 1
@@ -76,82 +67,62 @@ Each benchmark writes to ``results/<category>/<name>/`` (gitignored):
    * - File
      - Content
    * - ``results.csv``
-     - one row per case: its variant of each dimension (``mesh``, ``executor``,
-       ``method``, ...) and the last row of its collected tables merged on the time
-       (the errors at the end time, maxima over time)
+     - one row per run: its ``case`` (the row's id), the columns that name its variant
+       (``mesh``, ``executor``, ``method``, ...) and the last row of its tables merged on
+       the time (the errors at the end time, maxima over time)
    * - ``histories.csv``
-     - with ``collect: {history: true}``: every row of every case's tables (the time
-       series the plots draw), with the case's variant columns
-   * - ``profiles.csv``
-     - with ``collect: {profiles: [...]}``: the cases' profile tables (cavity, pitzDaily),
-       with the case's variant columns
-   * - ``changes.json``
-     - the drastic changes of ``results.csv`` against the documentation's snapshot
-       (below): flagged metrics and cases, and the new cases
-   * - ``plots/``
-     - the benchmark's plots, PNG and PDF
-   * - ``report.md``
-     - plots, results table and changes on one page
-   * - ``Snakefile``, ``sweep.csv``, ``params.yaml``, ``configs/``
-     - the exported sweep, kept so the run can be repeated
-   * - ``cases/``, ``meshes/``
-     - case and mesh data; removed once the workflow succeeds, kept on failure
-
+     - every row of every run's tables (the time series the charts draw)
+   * - ``runs/mesh/<id>``, ``runs/runs/<id>``
+     - the meshed and initialised case per row of ``mesh.csv``, the solved case per row
+       of ``runs.csv`` (``log.solver``)
+   * - ``Snakefile``, ``study.json``
+     - the exported study, kept so the run can be repeated
 
 How a benchmark works
 ---------------------
 
 A benchmark is a folder ``benchmarks/<category>/<name>/``:
 
-``benchmark.yaml``
-   The solver, the sweep and what to do with its results (keys below).
 ``case/``
    The base case in OpenFOAM format, with ``system/preprocess.yaml`` listing the
    preprocess tools (``blockMesh``, ``setAlphaField``, ...) and
    ``system/postProcess.yaml`` the in-situ tables the solver writes (below).
+``mesh.csv``
+   One row per mesh: the cells of the ``blockMeshDict`` blocks.
+``runs.csv``, ``smoke.csv``
+   One row per run: its ``mesh`` (an id of ``mesh.csv``), the ``executor`` and the
+   entries the benchmark varies (``maxAlphaCo``, ``method``, ``adjustTimeStep``).
+   ``smoke.csv`` holds some of its rows.
+``study.py``
+   The study: which tables a run writes and what is derived from them (``history``),
+   how the runs are gathered (``compare``), and the ``charts`` of the documentation page.
 ``reference/``
-   Stored tables (CSV) of other codes and the literature, drawn by the plots.
-``plots.py``
-   ``plot(results, references, out)``, using helpers from
-   ``neofoam_tutorials.suite.plots``.
-``metrics.py`` (optional)
-   What the in-situ tables cannot do: ``derive(history, case) -> DataFrame``, columns
-   derived from a case's tables when they are collected (a maximum over time, a ratio),
-   and/or ``metrics(case) -> DataFrame``, a table per case from its log or fields.
+   Stored tables (CSV) of other codes and the literature, drawn by the charts.
 
-``pixi run benchmark`` exports ``benchmark.yaml`` as a NeoFOAM ``Sweep`` and runs it:
+The helpers are in ``neofoam_tutorials.study``:
 
 .. mermaid::
 
    flowchart LR
-     Y["benchmark.yaml<br/>case/"] -->|"export<br/>(NeoFOAM Sweep)"| MESH
-     MESH["blockMesh<br/>per mesh variant"] --> SETUP["setup per case<br/>clone, merge payloads,<br/>preprocess tools"]
-     SETUP --> SOLVE["solve<br/>neofoam solver NAME"]
-     SOLVE --> METRICS["metrics<br/>(optional)"]
-     METRICS --> COLLECT["collect<br/>results.csv"]
-     SOLVE --> COLLECT
-     COLLECT --> COMPARE["compare<br/>changes.json"]
-     COLLECT --> PLOTS["plots<br/>plots/"]
-     COMPARE --> REPORT["report<br/>report.md"]
-     PLOTS --> REPORT
+     M["mesh.csv<br/>case/"] -->|"meshes()"| MESH["neofoam preprocess<br/>per mesh"]
+     MESH -->|"take mesh and 0/"| SOLVE["solve()<br/>neofoam solver NAME<br/>per row of runs.csv"]
+     SOLVE --> COMPARE["compare<br/>gather(): results.csv,<br/>histories.csv"]
+     COMPARE --> REPORT["benchmarks/report.py<br/>charts, changes.json"]
 
-``setup`` lays the case's payloads over the base case, copies the mesh, and runs the
-case-level preprocess tools: NeoFOAM's ``setFields`` and ``setAlphaField`` (exact
-``cutCellIso`` volume fractions of the level set of the case's
-``system/setAlphaField.py``) or this repository's ``setAlphaPlane``. The solvers are
-NeoFOAM solvers registered through the ``neofoam.solvers`` (their ``run``) and
-``neofoam.region_solvers`` (their spec, for the sweep) entry points in
-``pyproject.toml``:
+``neofoam preprocess`` meshes the case with the row's cells and runs the case's
+preprocess tools: NeoFOAM's ``setFields`` and ``setAlphaField`` (exact ``cutCellIso``
+volume fractions of the level set of the case's ``system/setAlphaField.py``) or this
+repository's ``setAlphaPlane`` and ``setAlphaSamples``. The solvers are NeoFOAM's
+``incompressibleVoFNeoN`` and this repository's, registered through the
+``neofoam.solvers`` and ``neofoam.region_solvers`` entry points in ``pyproject.toml``:
 
 - ``reconstructInterface``: TwoPhaseFlow's ``reconstructInterface``.
 - ``advectorVoF``: TwoPhaseFlow's ``advectorVoF``, with NeoN isoAdvector or MULES.
-- ``incompressibleVoFNeoNSweep``: NeoFOAM's ``incompressibleVoFNeoN``.
-- ``incompressibleFluidNeoNSweep``: NeoFOAM's ``incompressibleFluidNeoN`` (single phase).
+- ``incompressibleFluidNeoNSweep``: NeoFOAM's ``incompressibleFluidNeoN`` in the
+  singlePhase sweep.
 
 They are built from NeoFOAM's models only, and write tables with the same columns as
-the reference applications. Snakemake tracks ``benchmark.yaml``'s ``collect`` section, ``plots.py``,
-``metrics.py``, the reference tables and the snapshot, so changing a plot reruns only
-``plots`` and ``report``.
+the reference applications.
 
 In-situ tables
 ~~~~~~~~~~~~~~
@@ -183,40 +154,11 @@ time) and the nodes ``phaseExtent`` (how far a phase reaches along a direction),
 ``hydrostaticError`` and ``change``, registered through the
 ``neofoam.plugins`` entry point ``neofoam_tutorials.postprocess``.
 
-``benchmark.yaml`` keys
-~~~~~~~~~~~~~~~~~~~~~~~
-
-``solver``
-   The ``neofoam solver`` name.
-``merge``
-   ``true``: each payload is laid over the base case's config.
-``dimensions``
-   Dimension (a config of the solver, e.g. ``block_mesh_dict_config``,
-   ``neo_n_control_config``) → variant → payload. This is NeoFOAM's ``params.yaml``
-   shape. Cases are the cross product. The ``mesh`` dimension holds the resolutions.
-``smoke``
-   Dimension → the variants that ``--smoke`` keeps.
-``method``
-   ``{dimension, entry}``: the dimension that ``--method NAME`` replaces by
-   ``{NAME: {entry: NAME}}``.
-``metrics``
-   ``{script, prune}``: the per-case metrics script, and whether to prune time
-   directories.
-``collect``
-   ``tables``: the case's tables, NeoFOAM ``postProcess`` CSVs and function-object
-   ``.dat`` files, merged on the time (a later table's column replaces an earlier one);
-   ``derive``: ``metrics.py`` with ``derive(history, case)``, columns added to the
-   merged table; ``history``: ``true`` writes ``histories.csv``; ``profiles``: per-case
-   files concatenated into ``profiles.csv``; ``columns``: dimension → column name in
-   ``results.csv``, whose row per case is the last row of the merged table.
-``report``
-   The columns of the report's results table.
-
 Changes against the snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The suite shows NeoFOAM's results; it does not hold them to a tolerance. ``compare``
-(``neofoam_tutorials.suite.changes``) only flags what moved a lot since the snapshot in
+The benchmarks show NeoFOAM's results; they do not hold them to a tolerance.
+``benchmarks/report.py`` (``neofoam_tutorials.suite.changes``) only flags what moved a lot since the snapshot in
 ``doc/_generated/<category>/<name>/results.csv``, its rows matched to the run's by the
 dimension columns (``mesh``, ``executor``, ``method``, ...):
 
@@ -225,7 +167,7 @@ dimension columns (``mesh``, ``executor``, ``method``, ...):
 - **nan**: a column that has a value in the snapshot and is NaN (or absent) in the run;
 - **missing**: a case of the snapshot that the run does not have.
 
-A case only in the run (a new mesh or ``--method``) is listed as **new**, not flagged.
+A case only in the run (a new row of ``runs.csv``) is listed as **new**, not flagged.
 Every numeric column is compared but the timings (TwoPhaseFlow's ``tRec``, ``Tadv``,
 ``k1``, ``k2`` and any column ending in ``_s``, e.g. ``wall_s``), and a pair of values
 both below 1e-10 in magnitude (round-off) is not compared; there is no per-column
@@ -235,18 +177,16 @@ Add a benchmark
 ---------------
 
 1. Create ``benchmarks/<category>/<name>/`` with ``case/`` (including
-   ``system/preprocess.yaml``), ``benchmark.yaml``, ``plots.py`` and the stored tables
-   in ``reference/``. Copying the closest existing benchmark is the quickest start.
-2. Give the case literal values. The dimensions' payloads override them per case.
+   ``system/preprocess.yaml``), ``mesh.csv``, ``runs.csv``, ``smoke.csv``, ``study.py``
+   and the stored tables in ``reference/``. Copying the closest existing benchmark is the
+   quickest start.
+2. Give the case literal values; a row of the tables overrides them per run.
 3. Declare the metrics as in-situ tables in ``case/system/postProcess.yaml`` and list
-   their CSVs in ``collect.tables``; derive what a table cannot hold (a maximum over
-   time, a ratio of two tables) in ``metrics.py``'s ``derive`` (``collect.derive``). For
-   what needs the log or a whole field, add ``metrics(case)`` and ``metrics: {script:
-   metrics.py, prune: true}``, and collect ``postProcessing/metrics.dat``. Plots read
-   ``histories.csv`` and ``profiles.csv`` (``histories()``, ``profiles()``), never the
-   cases.
-4. Run ``pixi run benchmark benchmarks/<category>/<name> --smoke`` and check
-   ``report.md``.
+   their CSVs in ``study.py``; derive what a table cannot hold (a maximum over time, a
+   ratio of two tables) in its ``history``. The charts read ``results.csv`` and
+   ``histories.csv``, never the cases.
+4. Add the columns of its key results to ``KEY`` in ``neofoam_tutorials.report``.
+5. Run ``python study.py --smoke``, then ``python ../../report.py <category>/<name>``.
 
 A new solver is a module that exports the solver spec and ``run(argv)``, registered
 under ``[project.entry-points."neofoam.solvers"]`` (``module:run``) and
@@ -258,23 +198,18 @@ Test a new method
 -----------------
 
 A reconstruction or advection scheme registered with NeoFOAM (for example through a
-``neofoam.plugins`` entry point) needs no change to the benchmark:
-
-.. code-block:: bash
-
-   pixi run benchmark benchmarks/reconstruction/circle --method myScheme --smoke
-
-This runs the cases ``n8_Serial_myScheme`` and ``n16_Serial_myScheme`` and reports
-their errors; against the snapshot they are new cases, listed but not flagged.
-To keep the method in the default sweep, add it as a variant of the method dimension
-in ``benchmark.yaml``.
+``neofoam.plugins`` entry point) needs no change to the benchmark's code: add rows with
+it to ``runs.csv`` (and ``smoke.csv``), for example
+``n8_Serial_myScheme,n8,myScheme,Serial`` in ``reconstruction/circle``, and run them
+alone with ``--where method=myScheme``. Against the snapshot they are new cases, listed
+but not flagged.
 
 Change sweeps
 -------------
 
-Edit ``benchmark.yaml``. To add a resolution, add a variant to ``mesh`` (most
-``benchmark.yaml`` files note their larger meshes in a comment). Then rerun the printed Snakemake command: only
-the affected steps run again.
+Edit ``mesh.csv`` and ``runs.csv``: a resolution is a row of ``mesh.csv`` (some hold
+their larger meshes already) and the runs on it are rows of ``runs.csv``. Rerun the
+study: only the new rows run.
 
 .. _refresh-the-results:
 
@@ -287,18 +222,19 @@ without rerunning benchmarks. To update it, run the benchmarks and then build:
 .. code-block:: bash
 
    pixi run benchmark benchmarks          # or a single benchmark
-   pixi run docs                          # sync results/ into doc/_generated/, build
+   pixi run docs                          # the runs into doc/_generated/, then build
 
-``pixi run docs`` runs ``doc/_scripts/sync_results.py``. The script copies
-``results.csv``, ``changes.json`` and the shrunk ``plots/*.png`` of every benchmark
-that has a run in ``results/``, renders the tables, and builds the HTML with
-``sphinx-build -W`` into ``doc/_build/html``. Commit ``doc/_generated/`` to keep the
-new snapshot. A page notes when its snapshot holds only part of the full sweep.
+``pixi run docs`` runs ``benchmarks/report.py``: for every benchmark with a run in its
+``results/work`` it writes ``results.csv``, ``changes.json`` and the shrunk charts of its
+``study.py`` into ``doc/_generated/<category>/<name>/`` (``doc/_scripts/sync_results.py``
+does the same for the singlePhase runs in ``results/``), renders the tables, and builds
+the HTML with ``sphinx-build -W`` into ``doc/_build/html``. Commit ``doc/_generated/`` to
+keep the new snapshot.
 
 The readable tables of each page (changed parameters, key results, changes since the
-previous snapshot) are rendered from ``benchmark.yaml``, ``results.csv`` and
-``changes.json`` at build time by ``doc/_scripts/page_tables.py`` and
-``doc/_scripts/sync_results.py``. The setup sketches in ``doc/_static/setup/`` are drawn
+previous snapshot) are rendered from ``runs.csv``, ``smoke.csv``, ``results.csv`` and
+``changes.json`` at build time by ``neofoam_tutorials.report`` (singlePhase:
+``doc/_scripts/page_tables.py`` and ``doc/_scripts/sync_results.py``). The setup sketches in ``doc/_static/setup/`` are drawn
 from the case files; after changing a case, redraw and commit them:
 
 .. code-block:: bash

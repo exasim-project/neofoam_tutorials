@@ -7,16 +7,16 @@
      - Values
      - Smoke run
    * - Mesh
-     - cells per direction (``blockMeshDict`` blocks); shown: the first of five blocks; ``x1`` is OpenFOAM's tutorial mesh (2 268 cells), ``x2`` doubles every block (9 072 cells)
-     - 23 × 8, 46 × 16
-     - 23 × 8
+     - a row of ``mesh.csv``: the cells of the ``blockMeshDict`` blocks; ``x1`` is OpenFOAM's tutorial mesh (2 268 cells), ``x2`` doubles every block (9 072 cells)
+     - x1, x2
+     - x1
    * - Time step (``adjustTimeStep``)
-     - fixed ``deltaT`` or adaptive (``maxCo``, ``maxAlphaCo``); fixed: ``deltaT`` 1e-3; adaptive: ``maxCo`` = ``maxAlphaCo`` = 1
-     - False, True
-     - True
+     - fixed ``deltaT`` or adaptive (``maxCo``, ``maxAlphaCo``); no: ``deltaT`` 1e-3; yes: ``maxCo`` = ``maxAlphaCo`` = 1
+     - yes, no
+     - yes
    * - Executor
      - NeoN backend (``controlDict`` ``executor``)
-     - Serial, CPU (OpenMP), GPU (CUDA)
+     - Serial, CPU, GPU
      - Serial
 
-**12 cases** (2 × 2 × 3); the smoke run (``--smoke``) has 1. The raw payloads are in ``benchmarks/freeSurface/damBreak/benchmark.yaml``.
+**12 cases**, the rows of ``benchmarks/freeSurface/damBreak/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 1.

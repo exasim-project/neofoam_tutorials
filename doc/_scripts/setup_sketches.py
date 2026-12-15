@@ -1,7 +1,7 @@
 """The setup sketch of each benchmark: ``doc/_static/setup/<name>.{png,svg}``.
 
 ``pixi run python doc/_scripts/setup_sketches.py [NAME ...]`` draws the domain, the patches
-with their boundary conditions, the coarsest mesh of ``benchmark.yaml`` as a grid, the
+with their boundary conditions, the coarsest mesh of ``mesh.csv`` as a grid, the
 initial interface and the key values. Every number is read from the benchmark's ``case/``
 (``blockMeshDict``, ``setAlphaFieldDict``, ``0/*``, ``constant/*``, ``controlDict``), so a
 rerun after a case change keeps the sketch correct. Commit the images.
@@ -12,6 +12,7 @@ A new benchmark gets a sketch by a function ``(sketch, ax) -> info lines`` in
 
 from __future__ import annotations
 
+import csv
 import math
 import re
 import sys
@@ -63,12 +64,15 @@ class Sketch:
         self.plane = [i for i, c in enumerate(self.cells) if c != 1]
 
     def _coarsest(self) -> list[int]:
-        spec = yaml.safe_load((self.folder / "benchmark.yaml").read_text())
-        meshes = [
-            p["block_mesh_dict_config"]["blocks"][0]["cells"]
-            for p in spec["dimensions"]["mesh"].values()
-        ]
-        return min(meshes, key=math.prod)
+        """The case's block cells with the meshed directions of mesh.csv's coarsest row."""
+        with (self.folder / "mesh.csv").open(newline="") as file:
+            rows = [[int(v) for k, v in row.items() if k != "id"] for row in csv.DictReader(file)]
+        sizes = min(rows, key=math.prod)
+        cells = list(_foam(self.case / "system" / "blockMeshDict")["blocks"][2])
+        meshed = [i for i, c in enumerate(cells) if c != 1]
+        for i, size in zip(meshed, sizes * len(meshed) if len(sizes) == 1 else sizes):
+            cells[i] = size
+        return cells
 
     def p(self, point: Any) -> np.ndarray:
         """A 3D point (case units) in the sketch plane."""
@@ -186,7 +190,7 @@ def circle(s: Sketch, ax: Axes) -> list[str]:
     alpha = s.dict("system/setAlphaFieldDict")
     origin, radius = np.asarray(alpha["origin"], dtype=float), float(alpha["radius"])
     tools = yaml.safe_load((s.case / "system" / "preprocess.yaml").read_text())["tools"]
-    samples = next(t.get("samples", 1) for t in tools if t["tool"] == "setAlphaField")
+    samples = next(t.get("samples", 1) for t in tools if t["tool"] == "setAlphaSamples")
     o = s.p(origin)
     _disc(ax, o, radius, fc=WATER, ec=LINE, lw=1.5, alpha=0.8)
     lo, hi = s.p(0.9 * origin), s.p(1.1 * origin)

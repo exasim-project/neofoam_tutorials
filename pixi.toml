@@ -63,8 +63,9 @@ render = { features = ["render"], no-default-feature = true }
 [tasks]
 install = 'pip install -e . --no-build-isolation --no-deps'
 test = { cmd = "pytest -v", depends-on = ["install"] }
-# Exports a benchmark's NeoFOAM sweep (benchmark.yaml) to results/ and runs it with one
-# snakemake command (printed): pixi run benchmark FOLDER [--smoke] [--method NAME] [-c N]
+# Runs the benchmarks below FOLDER: a study.py (pixi run benchmark FOLDER [--smoke]
+# [--where COLUMN=VALUE] [-j N]) into its results/work, a benchmark.yaml's sweep
+# ([--smoke] [--method NAME] [-c N]) into results/ with one snakemake command (printed)
 benchmark = { cmd = "bash scripts/benchmark.sh", depends-on = ["install"] }
 # Runs an example (examples/NAME: case, smoke, render.py) and renders its mp4, gif and
 # ParaView state into results/examples/NAME:
@@ -73,9 +74,11 @@ example = { cmd = "bash scripts/example.sh", depends-on = ["install"] }
 # Builds and installs NeoFOAM (C++ core, Kokkos OpenMP+CUDA, Ginkgo, pybFoam on v2406)
 # from $NEOFOAM_SRC (or the given checkout) into this environment; 4 jobs, under build.lock.
 install-neofoam = "bash scripts/install_neofoam.sh"
-# The documentation: copies the benchmark outputs of results/ into doc/_generated/ (the
-# committed snapshot), then builds doc/_build/html with warnings as errors.
-docs = "python doc/_scripts/sync_results.py && sphinx-build -W -b html doc doc/_build/html"
+# The documentation: replaces the committed snapshot doc/_generated/ by the benchmark runs
+# (benchmarks/report.py, doc/_scripts/sync_results.py), then builds doc/_build/html with
+# warnings as errors.
+report = "python benchmarks/report.py && python doc/_scripts/sync_results.py"
+docs = { cmd = "sphinx-build -W -b html doc doc/_build/html", depends-on = ["report"] }
 lint = "ruff check src test benchmarks examples && ruff format --check src test benchmarks examples"
 format = "ruff format src test benchmarks examples && ruff check --fix src test benchmarks examples"
 type-check = "mypy"

@@ -5,9 +5,10 @@
 * ``params.rst`` -- "Changed parameters" from ``benchmark.yaml``: one row per dimension
   (``Parameter | Meaning | Values | Smoke run``) and the case count. :data:`DIMENSIONS`
   says how to read a dimension's payloads, :data:`NOTES` adds a benchmark's remark;
-* ``key_results.rst`` -- the :data:`KEY` columns of ``results.csv`` under the
-  :data:`HEADERS` names, for the base executor, with the wall time per executor and the
-  executors' largest relative difference.
+* ``key_results.rst`` -- :func:`neofoam_tutorials.report.render_key_results`.
+
+Only the benchmarks with a ``benchmark.yaml`` (singlePhase); :mod:`neofoam_tutorials.report`
+renders those with a ``study.py``.
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ from typing import Any
 
 import pandas as pd
 import yaml
+
+from neofoam_tutorials.report import KEY, render_key_results
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCHMARKS = ROOT / "benchmarks"
@@ -152,119 +155,14 @@ def render_params(name: str) -> None:
     (out / "params.rst").write_text("\n".join(lines))
 
 
-#: benchmark -> the results.csv columns of its key-results table
-KEY = {
-    "reconstruction/circle": ["LNormalInf", "LNormal1", "LCentreInf", "LCentre1"],
-    "advection/discUniFlow": ["Eshape", "Emass", "Ebound", "steps"],
-    "advection/discUniFlowTestsuite": ["Eshape", "Emass", "Ebound", "steps"],
-    "surfaceTension/staticDrop": ["dp", "sigma_R", "dp_err", "maxU_max", "Ca_max"],
-    "acceleration/tiltedBox": ["maxU_10ms", "maxU_max", "p_err_max", "p_err_mean"],
-    "freeSurface/damBreak": ["steps", "T_Z189", "water_change"],
-    "singlePhase/cavity": ["u_L2", "u_Linf", "v_L2", "v_Linf", "dU", "steps"],
-    "singlePhase/pitzDaily": ["nCells", "x_r_h", "Umin_xh1", "Umin_xh3", "Umin_xh5"],
-}
-
-#: results.csv column -> readable header
-HEADERS = {
-    "mesh": "Mesh",
-    "method": "Method",
-    "time_step": "Time step",
-    "CFL": "CFL",
-    "LNormalInf": "normal L∞",
-    "LNormal1": "normal L1",
-    "LCentreInf": "centre L∞",
-    "LCentre1": "centre L1",
-    "Eshape": "E1 (shape)",
-    "Emass": "mass error",
-    "Ebound": "bound error",
-    "steps": "steps",
-    "dp": "Δp [Pa]",
-    "sigma_R": "σ/R [Pa]",
-    "dp_err": "\\|Δp R/σ − 1\\|",
-    "maxU_max": "max\\|U\\| over t [m/s]",
-    "Ca_max": "Ca max",
-    "maxU_10ms": "max\\|U\\| at 0.01 s [m/s]",
-    "p_err_max": "p error max",
-    "p_err_mean": "p error mean",
-    "T_Z189": "T at Z = 1.89",
-    "water_change": "water volume change",
-    "u_L2": "u error L2 [m/s]",
-    "u_Linf": "u error L∞ [m/s]",
-    "v_L2": "v error L2 [m/s]",
-    "v_Linf": "v error L∞ [m/s]",
-    "dU": "\\|ΔU\\| last 2 s [m/s]",
-    "nCells": "cells",
-    "x_r_h": "x_r / h",
-    "Umin_xh1": "min Ux/U, x/h = 1",
-    "Umin_xh3": "x/h = 3",
-    "Umin_xh5": "x/h = 5",
-}
-
-EXECUTOR, BASE, WALL = "executor", "Serial", "wall_s"
-#: the executor agreement leaves out round-off-level values below this
-FLOOR = 1e-10
-
-
-def _num(value: object) -> str:
-    if isinstance(value, float):
-        return "" if math.isnan(value) else f"{value:.4g}"
-    return str(value)
-
-
-def render_key_results(name: str) -> None:
-    out = GENERATED / name
-    results = pd.read_csv(out / "results.csv")
-    key = KEY[name]
-    groups = [c for c in results.columns[1 : results.columns.get_loc("Time")] if c != EXECUTOR]
-    shown = [c for c in groups if results[c].nunique() > 1]
-    executors = []
-    if EXECUTOR in results:
-        executors = [BASE, *(e for e in dict.fromkeys(results[EXECUTOR]) if e != BASE)]
-    base = results[results[EXECUTOR] == BASE] if executors else results
-    order = {v: i for c in groups for i, v in enumerate(dict.fromkeys(results[c]))}
-    base = base.sort_values(groups, key=lambda col: col.map(order))
-    header = [HEADERS.get(c, c) for c in [*shown, *key]]
-    if executors and WALL in results:
-        header.append(f"wall [s] {' / '.join(executors)}")
-    rows = []
-    for _, row in base.iterrows():
-        cells = [_num(row[c]) for c in [*shown, *key]]
-        if executors and WALL in results:
-            same = (results[groups] == row[groups]).all(axis=1)
-            wall = results[same].set_index(EXECUTOR)[WALL]
-            cells.append(" / ".join(f"{wall[e]:.2g}" for e in executors))
-        rows.append(cells)
-    lines = _list_table(header, rows, "auto")
-    if len(executors) > 1:
-        merged = results.merge(base[[*groups, *key]], on=groups, suffixes=("", "_base"))
-        diff = 0.0
-        for c in key:
-            ref = merged[f"{c}_base"].abs()
-            rel = (merged[c] - merged[f"{c}_base"]).abs()[ref > FLOOR] / ref[ref > FLOOR]
-            diff = max(diff, float(rel.max()) if len(rel) else 0.0)
-        others = " and ".join(e for e in executors if e != BASE)
-        agree = (
-            "are bitwise identical to it in these columns"
-            if diff == 0
-            else f"agree with it to {diff:.1g} (relative, in these columns; round-off "
-            f"values below {FLOOR:g} left out)"
-        )
-        lines += [f"Rows: the {BASE} executor. {others} {agree}.", ""]
-    lines += [
-        f"All {len(results)} cases and columns: "
-        f":download:`results.csv </_generated/{name}/results.csv>`, changes against the "
-        f"previous snapshot: :download:`changes.json </_generated/{name}/changes.json>`.",
-        "",
-    ]
-    (out / "key_results.rst").write_text("\n".join(lines))
-
-
 def render_all() -> None:
     for path in sorted(BENCHMARKS.rglob("benchmark.yaml")):
         name = path.parent.relative_to(BENCHMARKS).as_posix()
         render_params(name)
-        if name in KEY and (GENERATED / name / "results.csv").exists():
-            render_key_results(name)
+        results = GENERATED / name / "results.csv"
+        if name in KEY and results.exists():
+            text = render_key_results(name, pd.read_csv(results))
+            (GENERATED / name / "key_results.rst").write_text(text)
 
 
 if __name__ == "__main__":

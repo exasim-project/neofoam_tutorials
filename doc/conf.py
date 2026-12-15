@@ -12,8 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "_scripts"))
 import page_tables  # noqa: E402
 import sync_results  # noqa: E402
 
+from neofoam_tutorials import report  # noqa: E402
+
+# the benchmarks with a benchmark.yaml (singlePhase), then those with a study.py
 sync_results.render_all()
 page_tables.render_all()
+report.render_all()
 
 project = "neofoam_tutorials"
 copyright = "2025, NeoFOAM authors"

@@ -42,7 +42,7 @@ checkout; a GPU is optional.
 ```bash
 pixi install
 pixi run install-neofoam [NEOFOAM_CHECKOUT]   # builds NeoFOAM into the environment
-pixi run benchmark benchmarks/singlePhase/cavity --smoke
+pixi run benchmark benchmarks/acceleration/tiltedBox --smoke
 pixi run test                                 # unit tests, no NeoFOAM run needed
 pixi run docs                                 # builds the documentation
 ```
@@ -53,18 +53,20 @@ Details: [Install](https://exasim-project.com/neofoam_tutorials/getting_started.
 ## Extend
 
 - [Add a benchmark](https://exasim-project.com/neofoam_tutorials/getting_started.html#add-a-benchmark):
-  a folder `benchmarks/<category>/<name>/` with `benchmark.yaml` and the case.
+  a folder `benchmarks/<category>/<name>/` with `study.py`, its tables and the case.
 - [Test a new method](https://exasim-project.com/neofoam_tutorials/getting_started.html#test-a-new-method)
-  on an existing benchmark with `--method`.
+  on an existing benchmark: rows of its `runs.csv`. Each category's `README.md` says how.
 - [Refresh the published results](https://exasim-project.com/neofoam_tutorials/getting_started.html#refresh-the-results-in-this-documentation)
   after a full run.
 
 ## Layout
 
 ```
-benchmarks/<category>/<name>/   benchmark.yaml, case/, plots.py, reference/*.csv
+benchmarks/<category>/<name>/   study.py, mesh.csv, runs.csv, smoke.csv, case/, reference/*.csv
+                                (singlePhase: benchmark.yaml, case/, plots.py, reference/*.csv)
+benchmarks/report.py            the charts and tables of the documentation's pages
 examples/<name>/                case/, smoke, render.py: a showcase run and its video
-src/neofoam_tutorials/          the suite (sweep, collect, change flag, plots) and NeoFOAM plugins
+src/neofoam_tutorials/          study and report helpers, the suite (sweep, change flag, plots), NeoFOAM plugins
 test/                           unit tests of src/
 doc/                            the documentation and its results snapshot (_generated/)
 ```

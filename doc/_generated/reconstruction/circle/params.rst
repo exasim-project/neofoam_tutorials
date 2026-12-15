@@ -7,16 +7,16 @@
      - Values
      - Smoke run
    * - Mesh
-     - cells per side n (n × n; ``blockMeshDict`` blocks)
-     - 8, 16, 32, 64, 128, 256, 512, 1024
-     - 8, 16
-   * - Executor
-     - NeoN backend (``controlDict`` ``executor``)
-     - Serial, CPU (OpenMP), GPU (CUDA)
-     - Serial
+     - a row of ``mesh.csv``: the cells of the ``blockMeshDict`` blocks
+     - n8, n16, n32, n64, n128, n256, n512, n1024
+     - n8, n16
    * - Method
-     - interface reconstruction (``fvSolution`` ``reconstructionScheme``)
+     - the interface scheme (``fvSolution``)
      - gradAlpha
      - all
+   * - Executor
+     - NeoN backend (``controlDict`` ``executor``)
+     - Serial, CPU, GPU
+     - Serial
 
-**24 cases** (8 × 3 × 1); the smoke run (``--smoke``) has 2. The raw payloads are in ``benchmarks/reconstruction/circle/benchmark.yaml``.
+**24 cases**, the rows of ``benchmarks/reconstruction/circle/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 2.

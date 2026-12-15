@@ -64,7 +64,7 @@ def read_post_process(path: Path) -> pd.DataFrame:
     return table
 
 
-def _merge(history: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
+def merge_on_time(history: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
     """``history`` and ``table`` on their times (12 significant digits, as NeoFOAM's CSV
     writes them); a column of ``table`` replaces ``history``'s of the same name."""
     table = table.assign(Time=[float(f"{t:.12g}") for t in table["Time"]]).set_index("Time")
@@ -82,7 +82,7 @@ def case_history(folder: Path, case: Path) -> pd.DataFrame:
     for table_name in spec["tables"]:
         path = case / table_name
         table = read_post_process(path) if path.suffix == ".csv" else read_table(path)
-        history = _merge(history, table)
+        history = merge_on_time(history, table)
     history = history.reset_index()
     if "derive" in spec:
         history = _module(folder / spec["derive"], "benchmark_derive").derive(history, case)
