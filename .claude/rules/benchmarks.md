@@ -29,7 +29,7 @@ shows the current state of the verification.
 ## Gathering and plots use the standard patterns
 
 - A study's `compare` gathers its runs with `neofoam_tutorials.study.gather`; its
-  `charts` use the helpers in `suite/plots.py`, and `benchmarks/report.py` draws them
+  `charts` use the helpers in `charts.py`, and `benchmarks/report.py` draws them
   into the documentation's snapshot, so benchmarks look and work alike.
 - A pattern that more than one benchmark needs belongs in `src/neofoam_tutorials/`, not
   copied between benchmarks.
@@ -40,6 +40,3 @@ shows the current state of the verification.
   reference data comes from.
 - The benchmark-specific parts only: the tables it reads, the derived columns
   (`history`), `compare`, `study(table)` and `charts`.
-
-The singlePhase benchmarks still use the older `benchmark.yaml` sweep (`suite/`,
-`neofoam_tutorials.run`).

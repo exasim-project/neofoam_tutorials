@@ -7,12 +7,12 @@
      - Values
      - Smoke run
    * - Mesh
-     - cells per direction (``blockMeshDict`` blocks); shown: the first of five blocks; ``tutorial`` is OpenFOAM's mesh (12 225 cells), ``coarse`` halves every block (3 122 cells)
-     - 9 × 15, 18 × 30
-     - 9 × 15
+     - a row of ``mesh.csv``: the cells of the ``blockMeshDict`` blocks; ``tutorial`` is OpenFOAM's mesh (12 225 cells), ``coarse`` halves every block (3 122 cells)
+     - coarse, tutorial
+     - coarse
    * - Executor
      - NeoN backend (``controlDict`` ``executor``)
-     - Serial, CPU (OpenMP), GPU (CUDA)
+     - Serial, CPU, GPU
      - Serial
 
-**6 cases** (2 × 3); the smoke run (``--smoke``) has 1. The raw payloads are in ``benchmarks/singlePhase/pitzDaily/benchmark.yaml``.
+**6 cases**, the rows of ``benchmarks/singlePhase/pitzDaily/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 1.

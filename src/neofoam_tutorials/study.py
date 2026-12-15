@@ -23,8 +23,8 @@ from neofoam.tooling.casebuild.workflow import Runs, Workflow
 from neofoam.tooling.study import Study
 from neofoam.tools.block_mesh import BlockMeshDictConfig
 
-from .suite.workflow import merge_on_time, read_post_process, read_table
-
+#: NeoFOAM's postProcess "no data" sentinel (``neofoam.postprocess.GREAT``): read as NaN
+GREAT = 1.0e15
 #: what a run takes from its mesh: the mesh and the initial fields of the preprocess tools
 MESH = ("constant/polyMesh/", "0/")
 
@@ -108,6 +108,33 @@ def main(study: Callable[[str], Study], here: Path, argv: Sequence[str] | None =
     study(str(table)).run(here / "results" / "work", jobs=args.jobs)
 
 
+def read_table(path: Path) -> pd.DataFrame:
+    """A function object's whole ``.dat`` (the header's last ``#`` line names the columns)."""
+    lines = [line for line in path.read_text().splitlines() if line.strip()]
+    header = [line for line in lines if line.startswith("#")][-1].lstrip("#").split()
+    rows = [[float(v) for v in line.split()] for line in lines if not line.startswith("#")]
+    return pd.DataFrame(rows, columns=header)
+
+
+def read_post_process(path: Path) -> pd.DataFrame:
+    """A NeoFOAM ``postProcess`` CSV, ``time`` renamed ``Time`` and its sentinels NaN."""
+    table = pd.read_csv(path, float_precision="round_trip").rename(columns={"time": "Time"})
+    values = table.drop(columns="Time")
+    table[values.columns] = values.mask(values.abs() >= GREAT)
+    return table
+
+
+def _merge(history: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
+    """``history`` and ``table`` on their times (12 significant digits, as NeoFOAM's CSV
+    writes them); a column of ``table`` replaces ``history``'s of the same name."""
+    table = table.assign(Time=[float(f"{t:.12g}") for t in table["Time"]]).set_index("Time")
+    index = history.index.union(table.index)
+    history, table = history.reindex(index), table.reindex(index)
+    for column in table.columns:
+        history[column] = table[column].combine_first(history.get(column, table[column]))
+    return history
+
+
 def merged(case: Path, tables: Sequence[str | pd.DataFrame]) -> pd.DataFrame:
     """The case's *tables* merged on the time; a later table's column replaces an earlier one.
 
@@ -121,7 +148,7 @@ def merged(case: Path, tables: Sequence[str | pd.DataFrame]) -> pd.DataFrame:
         if not isinstance(table, pd.DataFrame):
             path = case / table
             table = read_post_process(path) if path.suffix == ".csv" else read_table(path)
-        history = merge_on_time(history, table)
+        history = _merge(history, table)
     return history.reset_index()
 
 
@@ -159,3 +186,14 @@ def gather(
     table.to_csv(histories, index=False, float_format="%.17g")
     last = table.groupby("case", sort=False).tail(1)
     last.to_csv(results, index=False, float_format="%.17g")
+
+
+def time_directories(case: Path) -> list[Path]:
+    """The case's time directories, in time order."""
+    times = []
+    for entry in case.iterdir():
+        try:
+            times.append((float(entry.name), entry))
+        except ValueError:
+            continue
+    return [entry for _, entry in sorted(times)]

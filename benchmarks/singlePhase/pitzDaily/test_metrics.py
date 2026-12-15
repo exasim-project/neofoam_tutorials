@@ -1,4 +1,4 @@
-"""The pitzDaily benchmark's metrics (``metrics.py``) on synthetic profiles and logs."""
+"""The pitzDaily benchmark's metrics (``study.py``) on synthetic profiles and logs."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ PITZ_DAILY = Path(__file__).resolve().parent
 
 
 def _metrics(folder: Path) -> Any:
-    spec = importlib.util.spec_from_file_location(f"{folder.name}_metrics", folder / "metrics.py")
+    spec = importlib.util.spec_from_file_location(f"{folder.name}_study", folder / "study.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

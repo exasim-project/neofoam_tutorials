@@ -12,7 +12,7 @@ import math
 import pandas as pd
 import pytest
 
-from neofoam_tutorials.suite.changes import compare
+from neofoam_tutorials.changes import compare
 
 KEYS = ["executor", "mesh"]
 NAN = math.nan

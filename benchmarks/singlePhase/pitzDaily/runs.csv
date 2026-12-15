@@ -1,0 +1,7 @@
+id,mesh,executor
+coarse_Serial,coarse,Serial
+coarse_CPU,coarse,CPU
+coarse_GPU,coarse,GPU
+tutorial_Serial,tutorial,Serial
+tutorial_CPU,tutorial,CPU
+tutorial_GPU,tutorial,GPU

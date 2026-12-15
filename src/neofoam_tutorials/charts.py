@@ -1,12 +1,9 @@
-"""Plot helpers for a benchmark's ``plots.py`` (``plot(results, references, out)``).
+"""Chart helpers for the ``charts`` of a benchmark's ``study.py``, which ``report.py`` calls.
 
 The x axis is a resolution column (``n``, cells per side), both axes logarithmic, one
 line per group of cases (``by``: executor and method); a reference table is drawn
-dashed black. :func:`history_plot` draws a per-case time series (:func:`histories`,
-collect's ``histories.csv``) instead; :func:`profiles` is collect's ``profiles.csv``. Both
-are in the workflow directory (the working directory of the plots rule), so the plots
-never read the cases, which are removed after a successful run. :func:`save` writes a
-figure as ``<stem>.png`` and ``.pdf``.
+dashed black. :func:`history_plot` draws a per-case time series of ``histories.csv``
+instead. :func:`save` writes a figure as ``<stem>.png``.
 """
 
 from __future__ import annotations
@@ -20,8 +17,6 @@ import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-
-from .workflow import HISTORIES, PROFILES
 
 MARKERS = ("o", "s", "^", "v", "D", "x")
 BY = ("executor", "method")
@@ -104,16 +99,6 @@ def timing_plot(
     return fig
 
 
-def histories() -> pd.DataFrame:
-    """collect's ``histories.csv``: every case's rows over time, with its variant columns."""
-    return pd.read_csv(HISTORIES)
-
-
-def profiles() -> pd.DataFrame:
-    """collect's ``profiles.csv``: the cases' ``collect.profiles`` tables, with their variants."""
-    return pd.read_csv(PROFILES)
-
-
 def history_plot(
     history: pd.DataFrame, column: str, label: str, by: Sequence[str], logy: bool = True
 ) -> Any:
@@ -139,6 +124,5 @@ def history_plot(
 
 
 def save(fig: Any, stem: Path) -> None:
-    for suffix in (".png", ".pdf"):
-        fig.savefig(stem.with_suffix(suffix), dpi=150)
+    fig.savefig(stem.with_suffix(".png"), dpi=150)
     plt.close(fig)
