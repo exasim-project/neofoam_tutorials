@@ -10,7 +10,7 @@ runApplication snappyHexMesh -overwrite
 # reports the mesh quality; snappy leaves a few highly skewed faces, as in OpenFOAM's tutorial
 runApplication checkMesh || true
 
-# NeoFOAM's incompressible solver on NeoN (SIMPLE, executor in system/controlDict)
-neofoam solver incompressiblefluidneon > log.incompressibleFluidNeoN 2>&1
+# NeoFOAM-cpp's neoSimpleFoam (application and executor in system/controlDict)
+runApplication $(getApplication)
 
 #------------------------------------------------------------------------------

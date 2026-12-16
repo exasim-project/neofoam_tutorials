@@ -1,8 +1,8 @@
 # windAroundBuildings
 
 Atmospheric wind around a block of buildings, OpenFOAM's `simpleFoam` tutorial
-(`incompressible/simpleFoam/windAroundBuildings`) run with NeoFOAM's
-`incompressibleFluidNeoN`: a turbulent, three-dimensional flow on a snappyHexMesh mesh
+(`incompressible/simpleFoam/windAroundBuildings`) run with NeoFOAM-cpp's
+`neoSimpleFoam`: a turbulent, three-dimensional flow on a snappyHexMesh mesh
 (hanging-node refinement, snapped polyhedra, a few highly skewed faces at the building
 edges) with NeoN's k-ε closure.
 
@@ -13,7 +13,6 @@ edges) with NeoN's k-ε closure.
 | Flow | uniform U = 10 m/s along x, ν = 1.5e-5 m²/s, k-ε with wall functions |
 | Solution | SIMPLE (p 0.3, U/k/ε 0.7), p with PCG/diagonal, 400 iterations (NeoN has no `residualControl`) |
 | Executor | Serial (`executor` in `system/controlDict`) |
-| Cost | ~190 s Serial |
 
 Differences to OpenFOAM's tutorial: p is solved with PCG/diagonal instead of GAMG, the
 relaxation is plain SIMPLE, the run stops after 400 iterations, and there is no
@@ -21,5 +20,5 @@ surfaceFeatureExtract step.
 
 ```bash
 cp -r examples/windAroundBuildings/case /tmp/windAroundBuildings
-/tmp/windAroundBuildings/Allrun    # OpenFOAM v2406 sourced, NeoFOAM installed
+/tmp/windAroundBuildings/Allrun    # OpenFOAM sourced, neoSimpleFoam on the PATH
 ```
