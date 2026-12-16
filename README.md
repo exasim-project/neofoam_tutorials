@@ -23,6 +23,12 @@ changes drastically from the published snapshot.
 | [singlePhase/cavity](https://exasim-project.com/neofoam_tutorials/single_phase/cavity.html) | laminar lid-driven cavity, against Ghia et al. and icoFoam |
 | [singlePhase/pitzDaily](https://exasim-project.com/neofoam_tutorials/single_phase/pitz_daily.html) | turbulent backward-facing step, against simpleFoam |
 
+## Examples
+
+Showcase runs without reference data, in [`examples/`](examples/): OpenFOAM's
+`windAroundBuildings` and `motorBike` tutorials on snappyHexMesh meshes, run with
+NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
+
 ## Use
 
 Requires [pixi](https://pixi.sh), OpenFOAM-v2406 (for NeoFOAM's pybFoam) and a NeoFOAM
@@ -52,6 +58,7 @@ Details: [Install](https://exasim-project.com/neofoam_tutorials/getting_started.
 
 ```
 benchmarks/<category>/<name>/   benchmark.yaml, case/, plots.py, reference/*.csv
+examples/<name>/                README.md, case/ (Allrun meshes and runs it)
 src/neofoam_tutorials/          the suite (sweep, collect, change flag, plots) and NeoFOAM plugins
 test/                           unit tests of src/
 doc/                            the documentation and its results snapshot (_generated/)
