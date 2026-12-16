@@ -1,0 +1,16 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
+#------------------------------------------------------------------------------
+
+restore0Dir
+runApplication blockMesh
+# implicit feature snapping: there is no surfaceFeatureExtract step
+runApplication snappyHexMesh -overwrite
+# reports the mesh quality; snappy leaves a few highly skewed faces, as in OpenFOAM's tutorial
+runApplication checkMesh || true
+
+# NeoFOAM's incompressible solver on NeoN (SIMPLE, executor in system/controlDict)
+neofoam solver incompressiblefluidneon > log.incompressibleFluidNeoN 2>&1
+
+#------------------------------------------------------------------------------

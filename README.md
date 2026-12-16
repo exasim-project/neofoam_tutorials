@@ -22,8 +22,12 @@ changes drastically from the published snapshot.
 | [acceleration/tiltedBox](https://exasim-project.com/neofoam_tutorials/multiphase/tilted_box.html) | hydrostatic balance in a tilted box |
 | [singlePhase/cavity](https://exasim-project.com/neofoam_tutorials/single_phase/cavity.html) | laminar lid-driven cavity, against Ghia et al. and icoFoam |
 | [singlePhase/pitzDaily](https://exasim-project.com/neofoam_tutorials/single_phase/pitz_daily.html) | turbulent backward-facing step, against simpleFoam |
-| [singlePhase/windAroundBuildings](https://exasim-project.com/neofoam_tutorials/single_phase/wind_around_buildings.html) | turbulent wind around a block of buildings on a snapped mesh, against simpleFoam |
-| [singlePhase/motorBike](https://exasim-project.com/neofoam_tutorials/single_phase/motor_bike.html) | drag and lift of a motorbike and rider, k-ω SST on a snapped mesh, against simpleFoam |
+
+## Examples
+
+Showcase runs without reference data, in [`examples/`](examples/): OpenFOAM's
+`windAroundBuildings` and `motorBike` tutorials on snappyHexMesh meshes, run with
+NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
 
 ## Use
 
@@ -54,6 +58,7 @@ Details: [Install](https://exasim-project.com/neofoam_tutorials/getting_started.
 
 ```
 benchmarks/<category>/<name>/   benchmark.yaml, case/, plots.py, reference/*.csv
+examples/<name>/                README.md, case/ (Allrun meshes and runs it)
 src/neofoam_tutorials/          the suite (sweep, collect, change flag, plots) and NeoFOAM plugins
 test/                           unit tests of src/
 doc/                            the documentation and its results snapshot (_generated/)

@@ -1,5 +1,5 @@
-"""The swept variants of a smoke and ``--method`` run, and the sweep rules of a benchmark,
-on the benchmarks' files."""
+"""The swept variants of a smoke and ``--method`` run, on the circle benchmark's files, and
+the sweep rules of a case's ``preprocess.yaml``."""
 
 from __future__ import annotations
 
@@ -9,8 +9,7 @@ import pytest
 
 from neofoam_tutorials.suite.benchmark import dimensions, load, name, rules
 
-BENCHMARKS = Path(__file__).resolve().parents[2] / "benchmarks"
-CIRCLE = BENCHMARKS / "reconstruction" / "circle"
+CIRCLE = Path(__file__).resolve().parents[2] / "benchmarks" / "reconstruction" / "circle"
 SPEC = load(CIRCLE)
 
 
@@ -25,17 +24,23 @@ def test_smoke_method_run_sweeps_the_smoke_variants_and_the_method() -> None:
     }
 
 
+def test_rules_without_preprocess_are_the_sweep_rules() -> None:
+    assert rules(CIRCLE) == ["all", "setup_mesh", "blockMesh", "setup", "solve"]
+
+
 @pytest.mark.parametrize(
-    ("benchmark", "expected"),
+    ("tools", "expected"),
     [
-        ("reconstruction/circle", ["all", "setup_mesh", "blockMesh", "setup", "solve"]),
-        (
-            "singlePhase/windAroundBuildings",
-            ["all", "setup_mesh", "blockMesh", "setup", "solve", "snappyHexMesh", "checkMesh"],
-        ),
+        (["blockMesh"], []),
+        (["blockMesh", "snappyHexMesh", "checkMesh"], ["snappyHexMesh", "checkMesh"]),
     ],
 )
 def test_rules_add_the_mesh_tools_of_the_case_preprocess(
-    benchmark: str, expected: list[str]
+    tmp_path: Path, tools: list[str], expected: list[str]
 ) -> None:
-    assert rules(BENCHMARKS / benchmark) == expected
+    system = tmp_path / "case" / "system"
+    system.mkdir(parents=True)
+    (system / "preprocess.yaml").write_text(
+        "tools:\n" + "".join(f"  - tool: {tool}\n" for tool in tools)
+    )
+    assert rules(tmp_path) == ["all", "setup_mesh", "blockMesh", "setup", "solve", *expected]
