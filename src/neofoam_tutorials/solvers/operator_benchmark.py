@@ -15,7 +15,6 @@ are a rank's Kokkos host threads (the CPU executor's), 0 all hardware threads.
 """
 
 import csv
-import ctypes
 import sys
 from pathlib import Path
 from typing import Annotated, Any, Callable, NamedTuple, Optional
@@ -120,11 +119,8 @@ class NeoNOperators:
 
     def __init__(self, foam_time: Any, executor: str, t: Any) -> None:
         threads = FoamFile("system/controlDict").get("threads", 0)
-        if threads:
-            # Kokkos starts as many threads as OpenMP: nn.initialize drops --kokkos-num-threads,
-            # and OMP_NUM_THREADS is read before a row's value could be set
-            ctypes.CDLL("libgomp.so.1").omp_set_num_threads(threads)
-        ensure_neon_initialized(["operatorBenchmark"])
+        kokkos = [f"--kokkos-num-threads={threads}"] if threads else []
+        ensure_neon_initialized(["operatorBenchmark", *kokkos])
         import neon._neon as nn
 
         self.rt = nfb.create_adapter_run_time(foam_time, executor)
