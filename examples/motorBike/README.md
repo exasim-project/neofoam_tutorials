@@ -1,7 +1,7 @@
 # motorBike
 
 External aerodynamics of a motorbike and rider, OpenFOAM's `simpleFoam` tutorial
-(`incompressible/simpleFoam/motorBike`) run with NeoFOAM's `incompressibleFluidNeoN`:
+(`incompressible/simpleFoam/motorBike`) run with NeoFOAM-cpp's `neoSimpleFoam`:
 k-ω SST with wall functions, SIMPLEC and Ginkgo's multigrid on a snappyHexMesh mesh with a
 prism layer.
 
@@ -12,7 +12,6 @@ prism layer.
 | Flow | inflow U = 20 m/s along x, ν = 1.5e-5 m²/s, k-ω SST with wall functions |
 | Solution | SIMPLEC (`consistent yes`, U 0.9), 500 iterations |
 | Executor | Serial (`executor` in `system/controlDict`) |
-| Cost | ~630 s Serial |
 
 Differences to OpenFOAM's tutorial: the run starts from the uniform inflow (no
 `potentialFoam`), the mesh is snapped with implicit feature snapping (no
@@ -20,5 +19,5 @@ surfaceFeatureExtract step) and meshed in serial.
 
 ```bash
 cp -r examples/motorBike/case /tmp/motorBike
-/tmp/motorBike/Allrun    # OpenFOAM v2406 sourced, NeoFOAM installed
+/tmp/motorBike/Allrun    # OpenFOAM sourced, neoSimpleFoam on the PATH
 ```
