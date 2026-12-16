@@ -132,16 +132,7 @@ decomposed = (
         {"numberOfSubdomains": param("np"), "coeffs.n": param("subdomains")},
     )
     | run("decomposePar")
-    # the ranks share one GPU and OpenMPI is not CUDA-aware: halos go through the host (until G3)
-    | run(
-        *ENVIRONMENT,
-        "NEON_FORCE_HOST_BUFFER=1",
-        "python",
-        SOLVER,
-        "-parallel",
-        outputs=OUTPUTS,
-        np=param("np"),
-    )
+    | run(*ENVIRONMENT, "python", SOLVER, "-parallel", outputs=OUTPUTS, np=param("np"))
 ).over("parallel.csv")
 
 
