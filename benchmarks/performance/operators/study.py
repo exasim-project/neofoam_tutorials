@@ -80,15 +80,7 @@ PANELS: tuple[tuple[str, str, dict[str, str]], ...] = (
 #: decomposed values differ from serial ones by round-off: relative to the operator's peak
 TOLERANCE = 1e-10
 #: (panel, form, backend, np) whose decomposed values are not serial ones on the measured NeoN
-# Every implicit form: NeoN keeps a processor face's coefficient in the off-diagonal block of
-# the linear system, and nfb.residual is A T - b of the local matrix without it.
-KNOWN_FAILURES: set[tuple[str, str, str, int]] = {
-    (title, "implicit", backend, ranks)
-    for title, operator, _ in PANELS
-    if not operator.startswith("grad")
-    for backend, nps in (("Serial", (2, 4, 8)), ("CPU", (2, 4, 8)), ("GPU", (2, 4)))
-    for ranks in nps
-}
+KNOWN_FAILURES: set[tuple[str, str, str, int]] = set()
 SOLVER = "{study_dir}/../../../src/neofoam_tutorials/solvers/operator_benchmark.py"
 # Snakemake sets OMP_NUM_THREADS=1: without it NeoN's CPU executor takes every hardware thread.
 # OpenFOAM's temporaries stay in the process (NeoN's are in its Umpire pool): by default malloc

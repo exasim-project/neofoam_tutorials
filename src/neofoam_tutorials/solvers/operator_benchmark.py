@@ -187,7 +187,8 @@ class NeoNOperators:
                 values = values.reshape(-1, 3, 3).transpose(0, 2, 1).reshape(-1, 9)
             return values
         psi = self.fields[operator.field]
-        result = nfb.residual(self.implicit(operator).linear_system(), psi.internal_vector())
+        # the field, not its internal vector: its processor faces couple the ranks
+        result = nfb.residual(self.implicit(operator).linear_system(), psi)
         volumes = np.asarray(self.rt.nf_mesh.cell_volumes.copy_to_host())
         return (np.asarray(result.copy_to_host()).T / volumes).T
 
