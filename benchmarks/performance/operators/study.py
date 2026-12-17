@@ -7,7 +7,8 @@ Every row of runs.csv runs the solver ``operator_benchmark.py`` on a mesh of mes
 cells) with a div, a laplacian and a grad scheme; a row of parallel.csv runs it decomposed on
 ``np`` ranks. ``python study.py`` runs the study into ``results/work``: ``operators.csv``,
 ``equality.csv``, ``convergence.png`` and ``performance.png``. It stops when a decomposed run's
-values are not the serial run's, unless the panel is a ``KNOWN_FAILURES`` entry.
+values are not the serial run's, unless the panel is a ``KNOWN_FAILURES`` entry: every value,
+also of an operator and schemes that have no panel.
 """
 
 import os
@@ -81,6 +82,8 @@ PANELS: tuple[tuple[str, str, dict[str, str]], ...] = (
 TOLERANCE = 1e-10
 #: (panel, form, backend, np) whose decomposed values are not serial ones on the measured NeoN
 KNOWN_FAILURES: set[tuple[str, str, str, int]] = set()
+DIFFERENCE = ["mesh", "backend", *DEFAULT, "np", "operator", "form", "difference"]
+EQUALITY = ["panel", "form", "backend", "np", "difference", "equal", "known"]
 SOLVER = "{study_dir}/../../../src/neofoam_tutorials/solvers/operator_benchmark.py"
 # Snakemake sets OMP_NUM_THREADS=1: without it NeoN's CPU executor takes every hardware thread.
 # OpenFOAM's temporaries stay in the process (NeoN's are in its Umpire pool): by default malloc
@@ -190,7 +193,23 @@ def differences(runs: pd.DataFrame) -> pd.DataFrame:
                     "difference": difference,
                 }
             )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=DIFFERENCE)
+
+
+def known_failure(row: Mapping[str, Any]) -> bool:
+    """Whether the *row* of ``differences`` is in a panel of KNOWN_FAILURES."""
+    return any(
+        (title, row["form"], row["backend"], row["np"]) in KNOWN_FAILURES
+        and row["operator"] == operator
+        and all(row[key] == scheme for key, scheme in (DEFAULT | schemes).items())
+        for title, operator, schemes in PANELS
+    )
+
+
+def wrong_values(difference: pd.DataFrame) -> pd.DataFrame:
+    """The rows of ``differences``, of any operator and schemes, that are no serial values."""
+    wrong = difference[~(difference["difference"] < TOLERANCE)]
+    return wrong.loc[[not known_failure(row) for _, row in wrong.iterrows()]]
 
 
 def equality_table(difference: pd.DataFrame) -> pd.DataFrame:
@@ -213,7 +232,7 @@ def equality_table(difference: pd.DataFrame) -> pd.DataFrame:
                     "known": (title, form, backend, ranks) in KNOWN_FAILURES,
                 }
             )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=EQUALITY)
 
 
 def plot_panels(results: pd.DataFrame, quantity: str, label: str) -> Figure:
@@ -277,15 +296,17 @@ def compare(
         results["n"] / ratios["n"]
     )
     results.to_csv(table, index=False)
-    checked = equality_table(differences(pd.DataFrame(runs).astype({"np": int})))
-    checked.to_csv(equality, index=False)
+    difference = differences(pd.DataFrame(runs).astype({"np": int}))
+    if difference.empty:
+        print("no decomposed run wrote values: nothing to compare with the serial runs")
+    equality_table(difference).to_csv(equality, index=False)
 
     serial = results[results["np"] == 1]
     plot_panels(serial, "seconds", "time per call [s]").savefig(performance, dpi=130)
     plot_panels(serial, "l2_error", "L2 error against the analytical solution").savefig(
         convergence, dpi=130
     )
-    wrong = checked[~checked["equal"] & ~checked["known"]]
+    wrong = wrong_values(difference)
     if not wrong.empty:
         raise ValueError(f"decomposed values are not the serial ones:\n{wrong.to_string()}")
 

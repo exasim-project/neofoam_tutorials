@@ -72,3 +72,51 @@ def test_median_seconds_takes_the_slowest_rank_of_each_call() -> None:
     median = _study().median_seconds(spans)
 
     assert median.to_dict("records") == [{"operator": "div", "form": "explicit", "seconds": 3.0}]
+
+
+def _run(path: Path, ranks: int, values: str, implicit: float) -> dict[str, Any]:
+    """A corrected run of *ranks* whose ``divLaplacian.implicit`` of 2 cells is *implicit*."""
+    for rank, cells in enumerate(np.array_split(np.arange(2), ranks)):
+        (path / "values").mkdir(parents=True, exist_ok=True)
+        np.savez(
+            path / "values" / f"rank{rank}.npz",
+            cells=cells,
+            **{"divLaplacian.implicit": np.full((len(cells), 1), implicit)},
+        )
+    schemes = _study().DEFAULT | {"laplacian": "Gauss linear corrected"}
+    return {
+        "mesh": "8",
+        "backend": "Serial",
+        **schemes,
+        "values": values,
+        "np": ranks,
+        "path": path,
+    }
+
+
+def test_a_wrong_value_without_a_panel_is_wrong(tmp_path: Path) -> None:
+    # no panel shows divLaplacian with a corrected laplacian
+    study = _study()
+    runs = pd.DataFrame(
+        [_run(tmp_path / "serial", 1, "true", 1.0), _run(tmp_path / "np2", 2, "true", 2.0)]
+    )
+
+    difference = study.differences(runs)
+
+    assert study.equality_table(difference).empty
+    assert study.wrong_values(difference)[["operator", "form"]].to_dict("records") == [
+        {"operator": "divLaplacian", "form": "implicit"}
+    ]
+
+
+def test_runs_without_decomposed_values_have_nothing_to_compare(tmp_path: Path) -> None:
+    study = _study()
+    runs = pd.DataFrame(
+        [_run(tmp_path / "serial", 1, "true", 1.0), _run(tmp_path / "np2", 2, "false", 2.0)]
+    )
+
+    difference = study.differences(runs)
+
+    assert difference.empty
+    assert study.equality_table(difference).empty
+    assert study.wrong_values(difference).empty
