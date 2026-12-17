@@ -1,0 +1,129 @@
+id,mesh,backend,np,threads,subdomains,div,divV,laplacian,grad,optimize,values
+linear_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+linear_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+linear_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+linear_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+linear_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+linear_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+linear_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,true
+linear_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+linear_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,Gauss linear,false,false
+upwind_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+upwind_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+upwind_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+upwind_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+upwind_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+upwind_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+upwind_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,true
+upwind_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+upwind_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,true
+linearUpwind_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+linearUpwind_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,true
+limited_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+limited_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss limitedLinear 1,Gauss linearUpwindV grad(V),Gauss linear uncorrected,Gauss linear,false,false
+corrected_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+corrected_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+corrected_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+corrected_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+corrected_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+corrected_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+corrected_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,true
+corrected_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+corrected_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear corrected,Gauss linear,false,false
+cellLimited_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+cellLimited_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+cellLimited_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+cellLimited_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+cellLimited_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+cellLimited_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+cellLimited_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,true
+cellLimited_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+cellLimited_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss linear,Gauss linear,Gauss linear uncorrected,cellLimited Gauss linear 1,false,false
+fusedUpwind_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedUpwind_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedUpwind_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedUpwind_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedUpwind_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedUpwind_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedUpwind_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,true
+fusedUpwind_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedUpwind_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss upwind,Gauss upwind,Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_Serial_64_np2,n64,Serial,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_Serial_64_np4,n64,Serial,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_Serial_64_np8,n64,Serial,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_Serial_128_np2,n128,Serial,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_Serial_128_np4,n128,Serial,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_Serial_128_np8,n128,Serial,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_CPU_64_np2,n64,CPU,2,4,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_CPU_64_np4,n64,CPU,4,2,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_CPU_64_np8,n64,CPU,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_CPU_128_np2,n128,CPU,2,4,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_CPU_128_np4,n128,CPU,4,2,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_CPU_128_np8,n128,CPU,8,1,(2 2 2),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_GPU_64_np2,n64,GPU,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_GPU_64_np4,n64,GPU,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,true
+fusedLinearUpwind_GPU_128_np2,n128,GPU,2,1,(2 1 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false
+fusedLinearUpwind_GPU_128_np4,n128,GPU,4,1,(2 2 1),Gauss linearUpwind grad(T),Gauss linearUpwind grad(V),Gauss linear uncorrected,Gauss linear,true,false

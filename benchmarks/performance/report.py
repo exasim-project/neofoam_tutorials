@@ -5,7 +5,8 @@
 
 Reads the results of ``operators``, ``equations`` and ``fieldOperations`` and writes the snapshot
 ``doc/_generated/performance/``: a chart of the speed on all meshes and a table per benchmark, and
-the stacked bars of ``time_step.html``.
+the stacked bars of ``time_step.html``; for the operators on several MPI ranks the speed-up chart
+``scaling.html`` with its table, the weak-scaling pair and the equality of ranks and serial.
 """
 
 import math
@@ -28,6 +29,15 @@ TOLERANCE = 1e-6
 COLOURS = 4
 #: the axis of the speed charts ends at 10^4 million cells per second
 DECADES = 4
+#: the MPI ranks of the scaling charts, and the weak-scaling pair: (n, np) with n^3/np cells a rank
+RANKS = (1, 2, 4, 8)
+WEAK = ((64, 1), (128, 8))
+#: the title of a backend's scaling chart: the GPU's ranks share the one GPU of the machine
+SCALING_LABELS = {
+    "Serial": "NeoN Serial, a core per rank",
+    "CPU": "NeoN CPU, 8 cores shared by the ranks",
+    "GPU": "NeoN GPU, shared single GPU",
+}
 
 
 def read_topic(topic: str) -> pd.DataFrame:
@@ -42,21 +52,62 @@ def read_topic(topic: str) -> pd.DataFrame:
     return results[["block", "cells", "backend", "seconds", "calls"]]
 
 
-def read_operators() -> pd.DataFrame:
-    """The times of the ``PANELS`` of ``operators``: the assembly, for grad the evaluation."""
-    runs = pd.read_csv(HERE / "operators" / "results" / "work" / "operators.csv")
-    runs["optimize"] = runs["optimize"].astype(str).str.lower()
+def _panels(runs: pd.DataFrame) -> pd.DataFrame:
+    """The rows of the ``PANELS``: the assembly, for grad the evaluation, as ``block``."""
     frames = []
     for title, operator, schemes in PANELS:
         form = "explicit" if operator.startswith("grad") else "implicit"
         selected = runs[(runs["operator"] == operator) & (runs["form"] == form)]
         for key, scheme in (DEFAULT | schemes).items():
             selected = selected[selected[key] == scheme]
+        frames.append(selected.assign(block=title, calls=1))
+    return pd.concat(frames)
+
+
+def read_operators() -> pd.DataFrame:
+    """The serial times of the ``PANELS`` of ``operators`` on the meshes OpenFOAM ran."""
+    runs = pd.read_csv(HERE / "operators" / "results" / "work" / "operators.csv")
+    runs["optimize"] = runs["optimize"].astype(str).str.lower()
+    runs = runs[(runs["np"] == 1) & runs["cells"].isin(runs.query("backend == 'pybFoam'")["cells"])]
+    results = _panels(runs)
+    for title, selected in results.groupby("block"):
         errors = selected.pivot(index="cells", columns="backend", values="l2_error")
         if not (errors.sub(errors["pybFoam"], axis=0).abs().max(axis=None) < TOLERANCE):
             raise ValueError(f"not OpenFOAM's error: {title}")
-        frames.append(selected.assign(block=title, calls=1))
-    return pd.concat(frames)[["block", "cells", "backend", "seconds", "calls"]]
+    return results[["block", "cells", "backend", "seconds", "calls"]]
+
+
+def read_scaling() -> pd.DataFrame:
+    """Speed-up and efficiency of the ``PANELS`` of NeoN over the ranks, per backend and mesh."""
+    runs = pd.read_csv(HERE / "operators" / "results" / "work" / "operators.csv")
+    runs["optimize"] = runs["optimize"].astype(str).str.lower()
+    runs = _panels(runs[runs["backend"] != "pybFoam"])
+    runs = runs[runs["cells"].isin(runs.query("np > 1")["cells"])]
+    keys = ["backend", "block", "cells"]
+    serial = runs[runs["np"] == 1].set_index(keys)["seconds"].rename("serial")
+    runs = runs.join(serial, on=keys)
+    runs["speedup"] = runs["serial"] / runs["seconds"]
+    runs["efficiency"] = runs["speedup"] / runs["np"]
+    return runs[[*keys, "np", "threads", "seconds", "speedup", "efficiency"]]
+
+
+def weak_scaling(scaling: pd.DataFrame) -> pd.DataFrame:
+    """The time of the ``WEAK`` pair per backend and block, and its efficiency."""
+    times = {
+        f"{n}³ on {ranks}": scaling[
+            (scaling["cells"] == n**3) & (scaling["np"] == ranks)
+        ].set_index(["backend", "block"])["seconds"]
+        for n, ranks in WEAK
+    }
+    pair = pd.DataFrame(times).dropna()  # the GPU runs on up to 4 ranks
+    pair["efficiency"] = pair.iloc[:, 0] / pair.iloc[:, 1]
+    return pair
+
+
+def read_equality() -> pd.DataFrame:
+    """The largest difference of ranks from serial: (panel, form, backend) x np."""
+    equality = pd.read_csv(HERE / "operators" / "results" / "work" / "equality.csv")
+    return equality.pivot(index=["panel", "form", "backend"], columns="np", values="difference")
 
 
 def time_steps(results: pd.DataFrame) -> pd.DataFrame:
@@ -185,6 +236,68 @@ def line_chart(speeds: pd.DataFrame) -> str:
     )
 
 
+def _log2_position(value: float, low: float, high: float, length: float) -> float:
+    """The place of *value* on a base-2 logarithmic axis from *low* to *high* of *length*."""
+    clipped = min(max(value, low), high)
+    return length * math.log2(clipped / low) / math.log2(high / low)
+
+
+def _scaling_panel(title: str, speedups: pd.DataFrame, left: float, top: float) -> str:
+    """One panel of the scaling chart: a line per mesh, *speedups*: cells x np."""
+    width, height, low = 240.0, 120.0, 0.25
+    x = {ranks: left + _log2_position(ranks, 1, RANKS[-1], width) for ranks in RANKS}
+
+    def y(speedup: float) -> float:
+        return top + height - _log2_position(speedup, low, RANKS[-1], height)
+
+    parts = [f'<text x="{left}" y="{top - 8}">{title}</text>']
+    parts += [
+        f'<line x1="{left}" x2="{left + width}" y1="{y(s):.1f}" y2="{y(s):.1f}"/>'
+        f'<text x="{left - 6}" y="{y(s) + 4:.1f}" text-anchor="end">{s:g}</text>'
+        for s in (low, 1, RANKS[-1])
+    ]
+    parts += [
+        f'<text x="{x[r]:.1f}" y="{top + height + 16}" text-anchor="middle">{r}</text>'
+        for r in RANKS
+    ]
+    ideal = " ".join(f"{x[r]:.1f},{y(r):.1f}" for r in RANKS)
+    parts.append(f'<polyline class=nf-ideal points="{ideal}"/>')
+    for i, (cells, row) in enumerate(speedups.iterrows()):
+        points = [(x[r], y(s), r, s) for r, s in row.dropna().items()]
+        path = " ".join(f"{px:.1f},{py:.1f}" for px, py, _, _ in points)
+        circles = "".join(
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5"><title>{_mesh_name(cells)}, '
+            f"{r} ranks: {s:.2f}×</title></circle>"
+            for px, py, r, s in points
+        )
+        parts.append(f'<g class="nf-s{i}"><polyline points="{path}"/>{circles}</g>')
+    return "".join(parts)
+
+
+def scaling_chart(scaling: pd.DataFrame, names: list[str], backend: str) -> str:
+    """Speed-up of *backend* over the MPI ranks, a panel per name of *names*, a line per mesh."""
+    scaling = scaling[scaling["backend"] == backend]
+    columns, cell_width, cell_height = 2, 310, 170
+    panels = [
+        _scaling_panel(
+            name,
+            scaling[scaling["block"] == name].pivot(index="cells", columns="np", values="speedup"),
+            50 + cell_width * (i % columns),
+            24 + cell_height * (i // columns),
+        )
+        for i, name in enumerate(names)
+    ]
+    meshes = sorted(scaling["cells"].unique())
+    legend = _legend({f"s{i}": _mesh_name(cells) for i, cells in enumerate(meshes)})
+    rows = math.ceil(len(names) / columns)
+    return (
+        f"<div class=nf-chart><b>{SCALING_LABELS[backend]}</b>{legend}"
+        "<small>speed-up over the MPI ranks, against 1 rank; "
+        f'dashed: ideal</small><svg viewBox="0 0 {50 + cell_width * columns} '
+        f'{24 + cell_height * rows}">{"".join(panels)}</svg></div>\n'
+    )
+
+
 def main() -> None:
     equations, fields = read_topic("equations"), read_topic("fieldOperations")
     operators = read_operators()
@@ -202,9 +315,19 @@ def main() -> None:
     scalar = [title for title, _, _ in PANELS if not title.startswith("vector")]
     charts["operators"] = range_chart(mesh_speeds(operators), scalar)
 
+    scaling = read_scaling()
+    charts["scaling"] = "".join(scaling_chart(scaling, scalar, b) for b in SCALING_LABELS)
+
     for name, chart in charts.items():
         (SNAPSHOT / f"{name}.html").write_text(chart)
-    tables = {"operators": operators, "equations": equations, "fieldOperations": fields}
+    weak_scaling(scaling).to_csv(SNAPSHOT / "weak_scaling.csv", float_format="%.4g")
+    read_equality().to_csv(SNAPSHOT / "equality.csv", float_format="%.2g")
+    tables = {
+        "operators": operators,
+        "equations": equations,
+        "fieldOperations": fields,
+        "scaling": scaling,
+    }
     for name, results in tables.items():
         results.to_csv(SNAPSHOT / f"{name}.csv", index=False, float_format="%.4g")
 

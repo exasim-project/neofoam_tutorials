@@ -16,6 +16,9 @@ No solver runs: the programs create their input fields from formulas and call ev
 several times; the time is the median. `report.py` stops if a result is not OpenFOAM's.
 
 - **Mesh sizes:** `mesh.csv`, and the rows of a topic's `runs.csv`.
+- **MPI ranks:** `operators/parallel.csv` runs the operators decomposed on `np` ranks (and
+  `threads` per rank for `CPU`); `study.py` stops when the values of the ranks are not the serial
+  ones, unless the panel is in `KNOWN_FAILURES`.
 - **A new operator:** an entry in `BLOCKS` of the test program
   (`src/neofoam_tutorials/solvers/*_benchmark.py`) and a row in `blocks.csv` with its calls per
   time step; a new input goes into `block_inputs.py`.

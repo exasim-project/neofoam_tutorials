@@ -19,6 +19,10 @@ writeFormat     binary;
 writePrecision  16;
 // pybFoam (OpenFOAM) or a NeoN executor: Serial, CPU, GPU
 executor        Serial;
+// each rank writes its operator values to values/rank<N>.npz, to compare ranks with serial
+writeValues     false;
+// the Kokkos host threads of a rank (CPU executor); 0: all hardware threads
+threads         0;
 // NeoN's fields and matrices from an Umpire pool of 2 GB (on the host or the GPU)
 allocator       UmpirePool;
 memPoolSize     2;
