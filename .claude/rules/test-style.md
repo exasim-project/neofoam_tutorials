@@ -8,7 +8,7 @@ paths:
 
 ## Placement
 
-- `test/` tests only the package and mirrors `src/neofoam_tutorials/` 1:1: `metrics.py` → `test/test_metrics.py`, `suite/changes.py` → `test/suite/test_changes.py`.
+- `test/` tests only the package and mirrors `src/neofoam_tutorials/` 1:1: `metrics.py` → `test/test_metrics.py`, `changes.py` → `test/test_changes.py`.
 - A benchmark's own tests (its `study.py`, its tables) live next to it: `benchmarks/<category>/<name>/test_*.py`.
 - No tests of the committed reference data: the benchmarks show results, they do not judge them.
 - Integration/e2e tests are named for the scenario (`test_neon_turbulence_parity.py`), never reusing a source-module name.

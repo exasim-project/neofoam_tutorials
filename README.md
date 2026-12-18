@@ -62,10 +62,9 @@ Details: [Install](https://exasim-project.com/neofoam_tutorials/getting_started.
 
 ```
 benchmarks/<category>/<name>/   study.py, mesh.csv, runs.csv, smoke.csv, case/, reference/*.csv
-                                (singlePhase: benchmark.yaml, case/, plots.py, reference/*.csv)
 benchmarks/report.py            the charts and tables of the documentation's pages
 examples/<name>/                case/, smoke, render.py: a showcase run and its video
-src/neofoam_tutorials/          study and report helpers, the suite (sweep, change flag, plots), NeoFOAM plugins
+src/neofoam_tutorials/          the studies' and report's helpers (change flag, charts), NeoFOAM plugins
 test/                           unit tests of src/
 doc/                            the documentation and its results snapshot (_generated/)
 ```

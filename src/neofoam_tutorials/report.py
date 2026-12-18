@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .suite.changes import FACTOR, FLAGGED, compare
+from .changes import FACTOR, FLAGGED, compare
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCHMARKS = ROOT / "benchmarks"

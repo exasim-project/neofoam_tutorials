@@ -26,8 +26,8 @@ from foamlib import FoamFile
 from neofoam.tooling.casebuild import param
 from neofoam.tooling.study import Out, Runs, Study
 
+from neofoam_tutorials.charts import history_plot, save
 from neofoam_tutorials.study import gather, main, merged, meshes, solve
-from neofoam_tutorials.suite.plots import history_plot, save
 
 HERE = Path(__file__).parent
 LABELS = ["time_step", "mesh", "executor"]

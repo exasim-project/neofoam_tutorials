@@ -51,9 +51,6 @@ A study is NeoFOAM's ``neofoam.tooling.study``: it writes a ``Snakefile`` into t
 benchmark's ``results/work/`` (gitignored) and runs it there, so a rerun only redoes
 what changed; it does not track the solver's source code, so after changing a method
 remove the runs (``results/work/runs/runs``). The command exits non-zero if a run failed.
-The singlePhase benchmarks still run the older ``benchmark.yaml`` sweep
-(``python -m neofoam_tutorials.run``, its options ``--smoke``, ``--method NAME``, ``-c N``),
-into ``results/<category>/<name>/``.
 
 Outputs
 -------
@@ -113,13 +110,11 @@ The helpers are in ``neofoam_tutorials.study``:
 preprocess tools: NeoFOAM's ``setFields`` and ``setAlphaField`` (exact ``cutCellIso``
 volume fractions of the level set of the case's ``system/setAlphaField.py``) or this
 repository's ``setAlphaPlane`` and ``setAlphaSamples``. The solvers are NeoFOAM's
-``incompressibleVoFNeoN`` and this repository's, registered through the
+``incompressibleVoFNeoN`` and ``incompressibleFluidNeoN`` and this repository's, registered through the
 ``neofoam.solvers`` and ``neofoam.region_solvers`` entry points in ``pyproject.toml``:
 
 - ``reconstructInterface``: TwoPhaseFlow's ``reconstructInterface``.
 - ``advectorVoF``: TwoPhaseFlow's ``advectorVoF``, with NeoN isoAdvector or MULES.
-- ``incompressibleFluidNeoNSweep``: NeoFOAM's ``incompressibleFluidNeoN`` in the
-  singlePhase sweep.
 
 They are built from NeoFOAM's models only, and write tables with the same columns as
 the reference applications.
@@ -158,7 +153,7 @@ Changes against the snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The benchmarks show NeoFOAM's results; they do not hold them to a tolerance.
-``benchmarks/report.py`` (``neofoam_tutorials.suite.changes``) only flags what moved a lot since the snapshot in
+``benchmarks/report.py`` (``neofoam_tutorials.changes``) only flags what moved a lot since the snapshot in
 ``doc/_generated/<category>/<name>/results.csv``, its rows matched to the run's by the
 dimension columns (``mesh``, ``executor``, ``method``, ...):
 
@@ -226,15 +221,13 @@ without rerunning benchmarks. To update it, run the benchmarks and then build:
 
 ``pixi run docs`` runs ``benchmarks/report.py``: for every benchmark with a run in its
 ``results/work`` it writes ``results.csv``, ``changes.json`` and the shrunk charts of its
-``study.py`` into ``doc/_generated/<category>/<name>/`` (``doc/_scripts/sync_results.py``
-does the same for the singlePhase runs in ``results/``), renders the tables, and builds
+``study.py`` into ``doc/_generated/<category>/<name>/``, renders the tables, and builds
 the HTML with ``sphinx-build -W`` into ``doc/_build/html``. Commit ``doc/_generated/`` to
 keep the new snapshot.
 
 The readable tables of each page (changed parameters, key results, changes since the
 previous snapshot) are rendered from ``runs.csv``, ``smoke.csv``, ``results.csv`` and
-``changes.json`` at build time by ``neofoam_tutorials.report`` (singlePhase:
-``doc/_scripts/page_tables.py`` and ``doc/_scripts/sync_results.py``). The setup sketches in ``doc/_static/setup/`` are drawn
+``changes.json`` at build time by ``neofoam_tutorials.report``. The setup sketches in ``doc/_static/setup/`` are drawn
 from the case files; after changing a case, redraw and commit them:
 
 .. code-block:: bash

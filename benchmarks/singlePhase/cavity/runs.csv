@@ -1,0 +1,10 @@
+id,mesh,executor
+n20_Serial,n20,Serial
+n20_CPU,n20,CPU
+n20_GPU,n20,GPU
+n40_Serial,n40,Serial
+n40_CPU,n40,CPU
+n40_GPU,n40,GPU
+n80_Serial,n80,Serial
+n80_CPU,n80,CPU
+n80_GPU,n80,GPU

@@ -3,7 +3,7 @@
 # fields: U in the cell columns next to the vertical centreline x = 0.5 and the cell rows
 # next to the horizontal one y = 0.5 (a box of half-width 0.03 holds the two neighbours
 # of the line up to n = 160; rows writes every cell: no line sampling on NeoN), from
-# which metrics.py interpolates the centreline profiles; the largest |U| and the largest
+# which study.py interpolates the centreline profiles; the largest |U| and the largest
 # change of U since the previous write (change, this repository's node).
 tables:
   - name: u_vertical

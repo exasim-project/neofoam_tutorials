@@ -14,9 +14,9 @@ import pandas as pd
 from neofoam.tooling.casebuild import param
 from neofoam.tooling.study import Out, Runs, Study
 
+from neofoam_tutorials.charts import save
 from neofoam_tutorials.metrics import table_errors
 from neofoam_tutorials.study import gather, main, merged, meshes, solve
-from neofoam_tutorials.suite.plots import save
 
 HERE = Path(__file__).parent
 LABELS = ["method", "mesh", "executor"]

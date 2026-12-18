@@ -7,12 +7,12 @@
      - Values
      - Smoke run
    * - Mesh
-     - cells per side n (n × n; ``blockMeshDict`` blocks)
-     - 20, 40, 80
-     - 20
+     - a row of ``mesh.csv``: the cells of the ``blockMeshDict`` blocks
+     - n20, n40, n80
+     - n20
    * - Executor
      - NeoN backend (``controlDict`` ``executor``)
-     - Serial, CPU (OpenMP), GPU (CUDA)
+     - Serial, CPU, GPU
      - Serial
 
-**9 cases** (3 × 3); the smoke run (``--smoke``) has 1. The raw payloads are in ``benchmarks/singlePhase/cavity/benchmark.yaml``.
+**9 cases**, the rows of ``benchmarks/singlePhase/cavity/runs.csv``; the smoke run (``--smoke``, ``smoke.csv``) has 1.

@@ -1,4 +1,4 @@
-"""The cavity benchmark's metrics (``metrics.py``) on a synthetic field."""
+"""The cavity benchmark's metrics (``study.py``) on a synthetic field."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ CAVITY = Path(__file__).resolve().parent
 
 
 def _metrics(folder: Path) -> Any:
-    spec = importlib.util.spec_from_file_location(f"{folder.name}_metrics", folder / "metrics.py")
+    spec = importlib.util.spec_from_file_location(f"{folder.name}_study", folder / "study.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
