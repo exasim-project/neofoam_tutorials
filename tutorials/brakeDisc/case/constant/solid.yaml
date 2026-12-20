@@ -1,0 +1,24 @@
+# A quarter of a cast-iron brake disc: ten stops, one a minute. Mesh in mm.
+mesh: {type: gmsh, path: constant/disc.msh, gdim: 3, scale: 1.0e-3}
+material: {E: 110.0e+9, nu: 0.26, alpha: 11.0e-6, k: 50.0, rho: 7200.0, cp: 460.0}
+thermal:
+  degree: 2
+  transient: true
+  T_init: 293.15
+  patches:
+    # q, the heat at the start of a stop, is set by brake.py; it falls to zero in 4 s
+    pads:
+      type: heatFlux
+      q: 0.0
+      factor: {points: [[0.0, 1.0], [4.0, 0.0]], period: 60.0}
+      h: 60.0
+      T_inf: 293.15
+    wall: {type: convection, h: 60.0, T_inf: 293.15}
+mechanical:
+  degree: 2
+  thermal_strain: true
+  linear_solver: iterative
+  patches:
+    mount: {type: fixedComponents, components: [z]}  # held on the hub, free to expand
+    cut_x: {type: fixedComponents, components: [x]}  # symmetry
+    cut_y: {type: fixedComponents, components: [y]}
