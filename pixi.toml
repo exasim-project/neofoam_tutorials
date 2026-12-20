@@ -28,6 +28,8 @@ pyyaml = ">=6.0.3,<7"
 # the benchmark results, checks and plots (suite/)
 pandas = "*"
 matplotlib = "*"
+# the independent reference programs of the tutorials
+scipy = "*"
 
 # NeoFOAM's runtime dependencies (its pyproject) and build tools; NeoFOAM itself is built
 # from $NEOFOAM_SRC by `pixi run install-neofoam` with the system gcc and CUDA (as OpenFOAM).
