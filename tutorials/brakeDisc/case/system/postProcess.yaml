@@ -8,3 +8,18 @@ tables:
   - name: stress
     source: {type: solidField, field: von_mises}
     pipeline: [{type: max}]
+  # how far the upper pad face moves along the axle, near its inner and near its outer edge
+  - name: pad_inner
+    source: {type: solidPatch, field: D, patch: pads}
+    pipeline:
+      - {type: box, min: [0, 0, 0.01], max: [1, 1, 1]}
+      - {type: sphere, center: [0, 0, 0.02], radius: 0.075}
+      - {type: component, index: 2}
+      - {type: mean}
+  - name: pad_outer
+    source: {type: solidPatch, field: D, patch: pads}
+    pipeline:
+      - {type: box, min: [0, 0, 0.01], max: [1, 1, 1]}
+      - {type: not, region: {type: sphere, center: [0, 0, 0.02], radius: 0.112}}
+      - {type: component, index: 2}
+      - {type: mean}
