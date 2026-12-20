@@ -36,6 +36,7 @@ NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
 | [plateHole](tutorials/plateHole/) | GEMSEO finds the hole with the lowest stress, with gradients from FEniCS |
 | [mbbBeam](tutorials/mbbBeam/) | GEMSEO designs the stiffest beam from half the material: 7500 variables |
 | [cantilever](tutorials/cantilever/) | The same in 3D: 32768 variables, each solve on four MPI processes |
+| [brakeDisc](tutorials/brakeDisc/) | A 15 % lighter brake disc from a FreeCAD model: fast model, ranking, trade-off curve and uncertainty |
 
 ## Use
 

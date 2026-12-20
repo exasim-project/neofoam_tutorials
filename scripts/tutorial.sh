@@ -14,6 +14,10 @@ set +eu
 source "$NEOFOAM_BASHRC" >/dev/null 2>&1
 set -eu
 export PATH="$NEOFOAM_FEM_ENV/bin:$PATH"
+# a tutorial that needs more packages names a venv on top of it (tutorials/brakeDisc)
+if [ -n "${TUTORIAL_ENV:-}" ]; then
+    export PATH="$TUTORIAL_ENV/bin:$PATH"
+fi
 export PYTHONPATH="$NEOFOAM_FEM_SRC/src:$GEMSEO_NEOFOAM_SRC/src${PYTHONPATH:+:$PYTHONPATH}"
 # one thread: the dolfinx solves oversubscribe the cores otherwise
 export OMP_NUM_THREADS=1
