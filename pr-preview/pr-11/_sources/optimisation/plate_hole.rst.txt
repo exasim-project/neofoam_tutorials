@@ -26,7 +26,7 @@ How it works
 
    pixi run tutorial tutorials/plateHole [--smoke]
 
-It needs neofoam_fem with ``shape_gradient`` (branch ``feat/shape-gradients``) and gemseo-neofoam
+It needs neofoam_fem with the ``adjoint`` model (branch ``feat/shape-gradients``) and gemseo-neofoam
 (``main``); ``NEOFOAM_FEM_SRC`` and ``GEMSEO_NEOFOAM_SRC``
 select the checkouts.
 
@@ -43,8 +43,8 @@ to read the stress and its gradient.
 
 **The gradient** takes three steps, and one solve gives it for any number of shape variables:
 
-1. The highest stress jumps from place to place, so it has no gradient. ``solid.yaml`` asks for a
-   smooth stand-in, the mean of power 100 over the hole (``shape_gradient``). It is slightly below
+1. The highest stress jumps from place to place, so it has no gradient. ``system/adjoint.yaml``
+   asks for a smooth stand-in, the mean of power 100 over the hole. It is slightly below
    the highest stress: 244 MPa instead of 250 MPa for the circle.
 2. neofoam_fem computes how this stress changes when any mesh node moves. FEniCS differentiates
    the equations automatically, and one more solve with the same matrix (the adjoint) does the rest.

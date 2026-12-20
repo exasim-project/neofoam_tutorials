@@ -276,7 +276,7 @@ stress is then the same all along the hole: 100 + 50 = 150 MPa, instead of 250 M
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pixi<span class="w"> </span>run<span class="w"> </span>tutorial<span class="w"> </span>tutorials/plateHole<span class="w"> </span><span class="o">[</span>--smoke<span class="o">]</span>
 </pre></div>
 </div>
-<p>It needs neofoam_fem with <code class="docutils literal notranslate"><span class="pre">shape_gradient</span></code> (branch <code class="docutils literal notranslate"><span class="pre">feat/shape-gradients</span></code>) and gemseo-neofoam
+<p>It needs neofoam_fem with the <code class="docutils literal notranslate"><span class="pre">adjoint</span></code> model (branch <code class="docutils literal notranslate"><span class="pre">feat/shape-gradients</span></code>) and gemseo-neofoam
 (<code class="docutils literal notranslate"><span class="pre">main</span></code>); <code class="docutils literal notranslate"><span class="pre">NEOFOAM_FEM_SRC</span></code> and <code class="docutils literal notranslate"><span class="pre">GEMSEO_NEOFOAM_SRC</span></code>
 select the checkouts.</p>
 <p><code class="docutils literal notranslate"><span class="pre">plate.py</span></code> describes the case to GEMSEO: the inputs (half axes), how to build the case and how
@@ -308,8 +308,8 @@ to read the stress and its gradient.</p>
 </div>
 <p><strong>The gradient</strong> takes three steps, and one solve gives it for any number of shape variables:</p>
 <ol class="arabic simple">
-<li><p>The highest stress jumps from place to place, so it has no gradient. <code class="docutils literal notranslate"><span class="pre">solid.yaml</span></code> asks for a
-smooth stand-in, the mean of power 100 over the hole (<code class="docutils literal notranslate"><span class="pre">shape_gradient</span></code>). It is slightly below
+<li><p>The highest stress jumps from place to place, so it has no gradient. <code class="docutils literal notranslate"><span class="pre">system/adjoint.yaml</span></code>
+asks for a smooth stand-in, the mean of power 100 over the hole. It is slightly below
 the highest stress: 244 MPa instead of 250 MPa for the circle.</p></li>
 <li><p>neofoam_fem computes how this stress changes when any mesh node moves. FEniCS differentiates
 the equations automatically, and one more solve with the same matrix (the adjoint) does the rest.</p></li>
