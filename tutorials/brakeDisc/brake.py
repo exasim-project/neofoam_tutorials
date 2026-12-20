@@ -39,7 +39,8 @@ class Brake(Variables):
 class Response(Variables):
     mass: float = Field(description="mass of the whole disc [kg]")
     temperature: float = Field(description="hottest point of the pad faces, ten stops [degC]")
-    stress: float = Field(description="highest von Mises stress, ten stops [MPa]")
+    stress: float = Field(description="highest von Mises stress on the pad faces [MPa]")
+    hat_stress: float = Field(description="highest von Mises stress on the wall of the hat [MPa]")
     tilt: float = Field(description="most the pad face bends along the axle, ten stops [um]")
 
 
@@ -69,6 +70,7 @@ def brake_disc(brake: Brake) -> Pipeline:
         # falls from its peak to zero in a stop, so the peak is twice the average
         "thermal.patches.pads.q": 2 * brake.heat * STOP_HEAT / STOP_TIME / part.pad_area,
         "thermal.patches.pads.h": brake.cooling,
+        "thermal.patches.hat.h": brake.cooling,
         "thermal.patches.wall.h": brake.cooling,
     }
     return from_template(TEMPLATE) | patch("constant/solid.yaml", settings) | mesh
@@ -84,10 +86,11 @@ def response(case: Path) -> Response:
     return Response(
         mass=json.loads((case / "constant/mass.json").read_text())["mass"],
         temperature=table(case, "pad_temperature").max() - 273.15,
-        stress=table(case, "stress").max() / 1e6,
+        stress=table(case, "pad_stress").max() / 1e6,
+        hat_stress=table(case, "hat_stress").max() / 1e6,
         tilt=tilt.abs().max() * 1e6,
     )
 
 
-def discipline(run_root: Path, processes: int = 4) -> NeoFoamDiscipline:
+def discipline(run_root: Path, processes: int = 1) -> NeoFoamDiscipline:
     return NeoFoamDiscipline(brake_disc, "fenicsxsolid", response, run_root, processes=processes)

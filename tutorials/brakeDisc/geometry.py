@@ -8,6 +8,7 @@ import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+import gmsh
 import numpy as np
 from neofoam_fem.mesh import step_to_msh
 
@@ -19,6 +20,8 @@ FREECAD_ENV = Path(
 #: the hat's outer and the rings' outer radius, the lower ring's inner radius [mm]
 HAT, OUTER, INNER = 64.0, 120.0, 60.0
 CORNER = 3.0
+#: cells around a full circle of a rounded corner, where the hat's stress peaks
+CELLS_PER_CIRCLE = 20
 
 
 @dataclass(frozen=True)
@@ -63,10 +66,10 @@ def write_step(disc: Disc, path: Path) -> float:
 
 
 def write_mesh(disc: Disc, step: Path, path: Path, size: float) -> None:
-    """Mesh the quarter with tetrahedra of *size* [mm].
+    """Mesh the quarter with tetrahedra of *size* [mm], smaller at rounded corners.
 
-    Patches: ``pads``, ``mount`` (the top of the hat), ``cut_x`` and ``cut_y`` (the symmetry
-    planes) and ``wall``, everything else.
+    Patches: ``pads``, ``mount`` (the top of the hat), ``hat`` (its wall with both rounded
+    corners), ``cut_x`` and ``cut_y`` (the symmetry planes) and ``wall``, everything else.
     """
 
     def plane(axis: int, value: float):  # noqa: ANN202
@@ -75,11 +78,19 @@ def write_mesh(disc: Disc, step: Path, path: Path, size: float) -> None:
 
         return matches
 
+    def hat(centre: np.ndarray, normal: np.ndarray) -> bool:
+        # by the centre of a quarter ring, which lies at 0.9 of its radius
+        above_gap = centre[2] > disc.t_ring + disc.gap + 1
+        return bool(above_gap and 45 < math.hypot(centre[0], centre[1]) < 70)
+
     lower, upper = plane(2, disc.wear), plane(2, disc.pad_top)
     patches = {
         "pads": lambda centre, normal: lower(centre, normal) or upper(centre, normal),
         "mount": plane(2, disc.hat_top),
         "cut_x": plane(0, 0.0),
         "cut_y": plane(1, 0.0),
+        "hat": hat,
     }
+    gmsh.initialize()  # before step_to_msh does, which then keeps the option
+    gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", CELLS_PER_CIRCLE)
     step_to_msh(step, path, size, patches)
