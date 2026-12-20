@@ -1,0 +1,16 @@
+# A quarter of a thin steel plate with a hole (geometry.py), pulled with 100 MPa along x and
+# 50 MPa along y.
+mesh: {type: gmsh, path: constant/plate.msh, gdim: 2}
+material: {E: 210.0e+9, nu: 0.3, rho: 7850.0}
+mechanical:
+  degree: 2
+  plane: stress
+  thermal_strain: false
+  # what the optimisation lowers: close to the highest stress on the hole, but smooth
+  shape_gradient: {patch: hole, power: 100.0}
+  patches:
+    right: {type: traction, value: [100.0e+6, 0.0]}
+    top: {type: traction, value: [0.0, 50.0e+6]}
+    # the cuts along the axes; the hole is free
+    cut_x: {type: fixedComponents, components: [y]}
+    cut_y: {type: fixedComponents, components: [x]}

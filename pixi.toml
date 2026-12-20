@@ -10,6 +10,11 @@ version = "0.1.0"
 # run under it (scripts/benchmark.sh). NEOFOAM_SRC is the checkout `pixi run install-neofoam` builds.
 NEOFOAM_BASHRC = "$HOME/OpenFOAM/OpenFOAM-v2406/etc/bashrc"
 NEOFOAM_SRC = "$HOME/libsAndApps/NeoFOAM/.claude/worktrees/workflow-benchmarks"
+# The optimisation tutorials (scripts/tutorial.sh) run in neofoam_fem's pixi environment (dolfinx,
+# gmsh, GEMSEO, NeoFOAM), with these checkouts of neofoam_fem and gemseo-neofoam.
+NEOFOAM_FEM_ENV = "${NEOFOAM_FEM_ENV:-$HOME/libsAndApps/neofoam_mechanics/.pixi/envs/default}"
+NEOFOAM_FEM_SRC = "${NEOFOAM_FEM_SRC:-$HOME/libsAndApps/neofoam_mechanics}"
+GEMSEO_NEOFOAM_SRC = "${GEMSEO_NEOFOAM_SRC:-$HOME/libsAndApps/gemseo-neofoam}"
 
 [dependencies]
 python = "3.12.*"
@@ -59,12 +64,14 @@ test = { cmd = "pytest -v", depends-on = ["install"] }
 # Exports a benchmark's NeoFOAM sweep (benchmark.yaml) to results/ and runs it with one
 # snakemake command (printed): pixi run benchmark FOLDER [--smoke] [--method NAME] [-c N]
 benchmark = { cmd = "bash scripts/benchmark.sh", depends-on = ["install"] }
+# Runs an optimisation tutorial: pixi run tutorial tutorials/plateHole [--smoke]
+tutorial = "bash scripts/tutorial.sh"
 # Builds and installs NeoFOAM (C++ core, Kokkos OpenMP+CUDA, Ginkgo, pybFoam on v2406)
 # from $NEOFOAM_SRC (or the given checkout) into this environment; 4 jobs, under build.lock.
 install-neofoam = "bash scripts/install_neofoam.sh"
 # The documentation: copies the benchmark outputs of results/ into doc/_generated/ (the
 # committed snapshot), then builds doc/_build/html with warnings as errors.
 docs = "python doc/_scripts/sync_results.py && sphinx-build -W -b html doc doc/_build/html"
-lint = "ruff check src test benchmarks && ruff format --check src test benchmarks"
-format = "ruff format src test benchmarks && ruff check --fix src test benchmarks"
+lint = "ruff check src test benchmarks tutorials && ruff format --check src test benchmarks tutorials"
+format = "ruff format src test benchmarks tutorials && ruff check --fix src test benchmarks tutorials"
 type-check = "mypy"

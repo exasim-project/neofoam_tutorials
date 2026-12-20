@@ -29,6 +29,12 @@ Showcase runs without reference data, in [`examples/`](examples/): OpenFOAM's
 `windAroundBuildings` and `motorBike` tutorials on snappyHexMesh meshes, run with
 NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
 
+## Tutorials
+
+| Tutorial | What it shows |
+|---|---|
+| [plateHole](tutorials/plateHole/) | GEMSEO finds the hole with the lowest stress, with gradients from FEniCS |
+
 ## Use
 
 Requires [pixi](https://pixi.sh), OpenFOAM-v2406 (for NeoFOAM's pybFoam) and a NeoFOAM
@@ -38,6 +44,7 @@ checkout; a GPU is optional.
 pixi install
 pixi run install-neofoam [NEOFOAM_CHECKOUT]   # builds NeoFOAM into the environment
 pixi run benchmark benchmarks/singlePhase/cavity --smoke
+pixi run tutorial tutorials/plateHole         # needs neofoam_fem and gemseo-neofoam
 pixi run test                                 # unit tests, no NeoFOAM run needed
 pixi run docs                                 # builds the documentation
 ```
@@ -59,6 +66,7 @@ Details: [Install](https://exasim-project.com/neofoam_tutorials/getting_started.
 ```
 benchmarks/<category>/<name>/   benchmark.yaml, case/, plots.py, reference/*.csv
 examples/<name>/                README.md, case/ (Allrun meshes and runs it)
+tutorials/<name>/               run.py: an optimisation with GEMSEO
 src/neofoam_tutorials/          the suite (sweep, collect, change flag, plots) and NeoFOAM plugins
 test/                           unit tests of src/
 doc/                            the documentation and its results snapshot (_generated/)

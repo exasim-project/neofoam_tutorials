@@ -38,7 +38,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["test", "benchmarks"]
+testpaths = ["test", "benchmarks", "tutorials"]
 # test files of the same name in test/ and benchmarks/ import side by side
 addopts = "--import-mode=importlib"
 
