@@ -1,0 +1,10 @@
+tables:
+  - name: pad_temperature
+    source: {type: solidPatch, field: T, patch: pads}
+    pipeline: [{type: max}]
+  - name: heat
+    source: {type: solidField, field: T}
+    pipeline: [{type: volIntegrate}]
+  - name: stress
+    source: {type: solidField, field: von_mises}
+    pipeline: [{type: max}]
