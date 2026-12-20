@@ -11,7 +11,7 @@ from neofoam.tooling.casebuild import CaseDir, Pipeline, from_template
 from pydantic import Field
 
 TEMPLATE = Path(__file__).parent / "case"
-GRADIENT = "results/shape_gradient.npz"
+GRADIENT = "results/gradients/peak_stress.npz"
 
 
 class Hole(Variables):
@@ -40,7 +40,7 @@ def stress(case: Path) -> Stress:
 def stress_gradient(case: Path, hole: Hole) -> dict[str, dict[str, float]]:
     """The chain rule: the stress by the nodes (neofoam_fem), the nodes by the half axes."""
     with np.load(case / GRADIENT) as solved:
-        by_node = solved["gradient"] / 1e6
+        by_node = solved["nodes"] / 1e6
     movement = node_movement(hole.width, hole.height)
     width, height = (float((by_node * moved[: len(by_node)]).sum()) for moved in movement)
     return {"peak_stress": {"width": width, "height": height}}
