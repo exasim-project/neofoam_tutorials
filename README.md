@@ -34,6 +34,7 @@ NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
 | Tutorial | What it shows |
 |---|---|
 | [plateHole](tutorials/plateHole/) | GEMSEO finds the hole with the lowest stress, with gradients from FEniCS |
+| [mbbBeam](tutorials/mbbBeam/) | GEMSEO designs the stiffest beam from half the material: 7500 variables |
 
 ## Use
 

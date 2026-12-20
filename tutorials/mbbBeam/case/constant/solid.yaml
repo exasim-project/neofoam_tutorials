@@ -1,0 +1,13 @@
+# Half an MBB beam, 3 m x 1 m (mesh.py): pushed down in its middle, resting on a roller.
+mesh: {type: gmsh, path: constant/beam.msh, gdim: 2}
+material: {E: 210.0e+9, nu: 0.3}
+mechanical:
+  plane: stress
+  thermal_strain: false
+  # one value per cell, written by beam.py; half density gives only an eighth of the stiffness,
+  # and the filter, 0.04 of the length, keeps the bars wider than a few cells
+  density: {file: constant/density.npy, penalty: 3.0, min_stiffness: 1.0e-9, filter_radius: 0.12}
+  patches:
+    symmetry: {type: fixedComponents, components: [x]}
+    roller: {type: fixedComponents, components: [y]}
+    load: {type: traction, value: [0.0, 0.0]}  # set by beam.py: 1 kN/m on one cell
