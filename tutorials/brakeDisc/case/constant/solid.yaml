@@ -13,11 +13,12 @@ thermal:
       factor: {points: [[0.0, 1.0], [4.0, 0.0]], period: 60.0}
       h: 60.0
       T_inf: 293.15
+    hat: {type: convection, h: 60.0, T_inf: 293.15}
     wall: {type: convection, h: 60.0, T_inf: 293.15}
 mechanical:
   degree: 2
   thermal_strain: true
-  linear_solver: iterative
+  linear_solver: direct
   patches:
     mount: {type: fixedComponents, components: [z]}  # held on the hub, free to expand
     cut_x: {type: fixedComponents, components: [x]}  # symmetry
