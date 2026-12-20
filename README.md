@@ -29,6 +29,10 @@ Showcase runs without reference data, in [`examples/`](examples/): OpenFOAM's
 `windAroundBuildings` and `motorBike` tutorials on snappyHexMesh meshes, run with
 NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
 
+## Tutorials
+
+- [Brake disc optimization](https://exasim-project.com/neofoam_tutorials/optimisation/brake_disc.html) with GEMSEO, FreeCAD and NeoFOAM FEM.
+
 ## Use
 
 Requires [pixi](https://pixi.sh), OpenFOAM-v2406 (for NeoFOAM's pybFoam) and a NeoFOAM

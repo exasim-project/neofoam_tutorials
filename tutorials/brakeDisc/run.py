@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 from brake import DIMENSIONS, Brake
+from plots import draw
 from study import (
     LIMITED,
     OUTPUTS,
@@ -34,7 +35,10 @@ from study import (
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parents[1] / "results" / "tutorials" / HERE.name
 #: the temperature limits of the trade-off curve, over the start disc's temperature [K]
-STEPS = (-15.0, 0.0, 15.0, 30.0, 50.0, 70.0)
+STEPS = (-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0)
+
+#: how far below its limits the fast model aims: the same disc on another mesh scatters by this
+AIM = {"temperature": 0.9995, "stress": 0.98, "hat_stress": 0.97, "tilt": 0.99}
 
 
 def trade_off(folder: Path, data: pd.DataFrame, start: pd.Series, rounds: int) -> pd.DataFrame:
@@ -49,7 +53,8 @@ def trade_off(folder: Path, data: pd.DataFrame, start: pd.Series, rounds: int) -
         for step in STEPS:
             limits = {name: start[name] for name in LIMITED}
             limits["temperature"] += step
-            best = lightest(model, names, limits)
+            aims = {name: AIM[name] * limit for name, limit in limits.items()}
+            best = lightest(model, names, aims)
             if best is not None:
                 found.append({"limit": limits["temperature"], **best})
         curve = solve_at(folder / f"round{number}", found, names)
@@ -122,6 +127,7 @@ def main() -> None:
         "safety": table.to_dict("index"),
     }
     (results / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    draw(results, start, curve, best, (ranks, causes), cases, table)
     print(json.dumps(summary, indent=2))
 
 
