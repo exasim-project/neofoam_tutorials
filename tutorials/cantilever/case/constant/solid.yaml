@@ -1,0 +1,12 @@
+# Half a cantilever, 2 m x 1 m x 0.5 m (mesh.py): fixed at the wall, pushed down at the free end.
+mesh: {type: gmsh, path: constant/cantilever.msh, gdim: 3}
+material: {E: 210.0e+9, nu: 0.3}
+mechanical:
+  thermal_strain: false
+  linear_solver: iterative
+  # one value per cell and the filter radius, both written by cantilever.py
+  density: {file: constant/density.npy, penalty: 3.0, min_stiffness: 1.0e-9, filter_radius: 0.0}
+  patches:
+    wall: {type: fixed}
+    symmetry: {type: fixedComponents, components: [z]}
+    load: {type: traction, value: [0.0, 0.0, 0.0]}  # set by cantilever.py: 1 kN on the half

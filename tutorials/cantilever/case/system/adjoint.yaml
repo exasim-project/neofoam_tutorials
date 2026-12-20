@@ -1,0 +1,5 @@
+# What the optimisation needs: how far the load moves, and how much is filled. The solver writes
+# each with its derivative by the densities to results/gradients/<name>.npz.
+gradients:
+  - {name: compliance, type: compliance}
+  - {name: volume, type: volume_fraction}
