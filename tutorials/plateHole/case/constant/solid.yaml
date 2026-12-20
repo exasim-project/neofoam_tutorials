@@ -6,8 +6,6 @@ mechanical:
   degree: 2
   plane: stress
   thermal_strain: false
-  # what the optimisation lowers: close to the highest stress on the hole, but smooth
-  shape_gradient: {patch: hole, power: 100.0}
   patches:
     right: {type: traction, value: [100.0e+6, 0.0]}
     top: {type: traction, value: [0.0, 50.0e+6]}

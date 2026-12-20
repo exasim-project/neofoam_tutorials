@@ -1,0 +1,4 @@
+# What the optimisation lowers: close to the highest stress on the hole, but smooth. This file
+# switches the solver's adjoint on.
+patch: hole
+power: 100.0
