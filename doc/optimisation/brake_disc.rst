@@ -1,9 +1,21 @@
 Brake disc optimization
 =======================
 
-How much lighter can a brake disc be for the same ten-stop cycle, and how much margin is
-left? This tutorial uses GEMSEO to build a mass–temperature trade-off, verifies candidate
-designs with finite-element solves, and follows one design into an uncertainty analysis.
+Problem statement
+-----------------
+
+Find the lightest vented cast-iron brake disc for each allowed peak pad-face temperature
+over ten repeated stops. Vary the five CAD dimensions shown below. The highest von Mises
+stress on the pad faces and hat wall, and the maximum axial bending of the pad face,
+must each stay at or below the simulated baseline value. FEM checks the candidates
+proposed by GEMSEO. The uncertainty analysis then asks how often the selected lighter
+design exceeds the baseline values as inputs vary.
+
+.. figure:: /_static/brakeDisc/design-variables.svg
+   :alt: Baseline disc cutaway labeling friction ring thickness, vent gap, vane thickness, hat wall thickness and hat height.
+
+   The five design variables on the baseline FreeCAD geometry. The dimension marks
+   indicate direction and location. The values shown are the baseline dimensions.
 
 The ten-stop baseline
 ---------------------
@@ -225,6 +237,30 @@ Checks
    * - Uncertainty model on its 10 check solves
      - 5 %, stresses 10 %
      - see the table above
+
+Test case files
+---------------
+
+.. code-block:: text
+
+   tutorials/brakeDisc/
+   ├── brake.py                     GEMSEO inputs, case pipeline and responses
+   ├── disc.FCStd                   Parametric FreeCAD model
+   ├── freecad_part.py              Headless STEP exporter
+   ├── geometry.py                  CAD dimensions and Gmsh mesh generation
+   ├── case/
+   │   ├── constant/
+   │   │   └── solid.yaml           Material and thermal/mechanical boundary conditions
+   │   └── system/
+   │       ├── controlDict.yaml     Time stepping for the ten stops
+   │       └── postProcess.yaml     Temperature, stress and displacement outputs
+   ├── study.py                     Sampling, surrogates and sensitivity analysis
+   ├── run.py                       Trade-off and uncertainty study
+   ├── plots.py                     Plots from the study outputs
+   └── test_brake.py                 CAD, thermal and study checks
+
+The files under ``case/`` are the solver template. The case pipeline exports the
+STEP geometry and generates a mesh for each design.
 
 Run the tutorial
 ----------------
