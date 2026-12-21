@@ -60,4 +60,4 @@ def stress_gradient(case: Path, hole: Hole) -> dict[str, dict[str, float]]:
 
 
 def discipline(run_root: Path) -> NeoFoamDiscipline:
-    return NeoFoamDiscipline(plate, "fenicsxsolid", stress, run_root, stress_gradient)
+    return NeoFoamDiscipline(plate, "elasticsolid", stress, run_root, stress_gradient)

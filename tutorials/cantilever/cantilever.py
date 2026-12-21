@@ -73,4 +73,4 @@ def discipline(
     def gradients(case: Path, _design: Variables) -> dict[str, dict[str, np.ndarray]]:
         return {name: {"density": solved(case, name)[1]} for name in Response.model_fields}
 
-    return NeoFoamDiscipline(cantilever, "fenicsxsolid", read, run_root, gradients, processes)
+    return NeoFoamDiscipline(cantilever, "elasticsolid", read, run_root, gradients, processes)

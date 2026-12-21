@@ -10,8 +10,11 @@ gemseo-neofoam, which turns a case into a GEMSEO discipline.
 
 - :doc:`brake_disc`: a mass–temperature trade-off and uncertainty after ten braking stops.
 
-They run in neofoam_fem's pixi environment. ``NEOFOAM_FEM_ENV``, ``NEOFOAM_FEM_SRC`` and
-``GEMSEO_NEOFOAM_SRC`` select the environment and the checkouts (defaults in ``pixi.toml``).
+Run the structural tutorials in an environment that has NeoFOAM FEM's
+``main`` branch installed. This registers the ``elasticsolid`` command with
+NeoFOAM. The brake-disc reference uses a pinned FEM revision documented on its
+own page. ``NEOFOAM_FEM_ENV``, ``NEOFOAM_FEM_SRC`` and
+``GEMSEO_NEOFOAM_SRC`` select the environment and source checkouts.
 
 .. toctree::
    :maxdepth: 1

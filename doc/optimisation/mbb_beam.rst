@@ -21,7 +21,7 @@ differ: they act on the edge of one cell instead of a single point.
 How it works
 ------------
 
-Use NeoFOAM FEM's ``feat/fem-case-config`` branch. The case separates mesh and
+Use NeoFOAM FEM's ``main`` branch. The case separates mesh and
 physics in ``constant/solid.yaml``, boundary-condition types in ``0/D.yaml``,
 and solver choices in ``system/numerics.yaml``. The tutorial generates the
 uniform displacement and load data in ``0/fieldData.vtkhdf``; the reader and
@@ -31,7 +31,7 @@ result writer are selected in ``system/controlDict.yaml``.
 
    pixi run tutorial tutorials/mbbBeam [--smoke]
 
-It needs neofoam_fem with a density per cell (branch ``feat/fem-case-config``), gemseo-neofoam with inputs
+It needs neofoam_fem with a density per cell (current ``main``), gemseo-neofoam with inputs
 of many values (branch ``feat/array-variables``) and the package ``gemseo-mma``.
 
 ``solid.yaml`` gives every cell its density, and ``adjoint.yaml`` names the two results GEMSEO needs:

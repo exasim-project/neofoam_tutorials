@@ -69,4 +69,4 @@ def _solved(case: Path, name: str) -> tuple[float, np.ndarray]:
 
 
 def discipline(run_root: Path) -> NeoFoamDiscipline:
-    return NeoFoamDiscipline(beam, "fenicsxsolid", read, run_root, gradients)
+    return NeoFoamDiscipline(beam, "elasticsolid", read, run_root, gradients)

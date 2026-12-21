@@ -272,9 +272,14 @@ from ``system/controlDict.yaml``.
 Run the tutorial
 ----------------
 
-Use an environment with the NeoFOAM FEM ``feat/fem-case-config`` branch and gemseo-neofoam
+Use an environment with NeoFOAM FEM at commit ``83441bf`` and gemseo-neofoam
 installed, and set FREECAD_ENV to the FreeCAD environment. For GEMSEO 6.3, the study
-uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. From the repository root:
+uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. The brake-disc
+reference uses that FEM revision's combined ``fenicsxsolid`` command to preserve
+the same-mesh quadratic temperature field in the stress calculation. Install that
+revision's solver entry points in the tutorial environment.
+
+From the repository root:
 
 .. code-block:: bash
 

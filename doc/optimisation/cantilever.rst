@@ -18,7 +18,7 @@ densities. The penalty power is 3 and the filter radius 1.5 cells.
 How it works
 ------------
 
-Use NeoFOAM FEM's ``feat/fem-case-config`` branch. The case separates mesh and
+Use NeoFOAM FEM's ``main`` branch. The case separates mesh and
 physics in ``constant/solid.yaml``, boundary-condition types in ``0/D.yaml``,
 and solver choices in ``system/numerics.yaml``. The tutorial generates the
 uniform displacement and load data in ``0/fieldData.vtkhdf``; the reader and
