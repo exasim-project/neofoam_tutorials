@@ -253,9 +253,22 @@
         <article role="main" id="furo-main-content">
           <section id="brake-disc-optimization">
 <h1>Brake disc optimization<a class="headerlink" href="#brake-disc-optimization" title="Link to this heading">¶</a></h1>
-<p>How much lighter can a brake disc be for the same ten-stop cycle, and how much margin is
-left? This tutorial uses GEMSEO to build a mass–temperature trade-off, verifies candidate
-designs with finite-element solves, and follows one design into an uncertainty analysis.</p>
+<section id="problem-statement">
+<h2>Problem statement<a class="headerlink" href="#problem-statement" title="Link to this heading">¶</a></h2>
+<p>Find the lightest vented cast-iron brake disc for each allowed peak pad-face temperature
+over ten repeated stops. Vary the five CAD dimensions shown below. The highest von Mises
+stress on the pad faces and hat wall, and the maximum axial bending of the pad face,
+must each stay at or below the simulated baseline value. FEM checks the candidates
+proposed by GEMSEO. The uncertainty analysis then asks how often the selected lighter
+design exceeds the baseline values as inputs vary.</p>
+<figure class="align-default" id="id1">
+<img alt="Baseline disc cutaway labeling friction ring thickness, vent gap, vane thickness, hat wall thickness and hat height." src="../_images/design-variables.svg" />
+<figcaption>
+<p><span class="caption-text">The five design variables on the baseline FreeCAD geometry. The dimension marks
+indicate direction and location. The values shown are the baseline dimensions.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
 <section id="the-ten-stop-baseline">
 <h2>The ten-stop baseline<a class="headerlink" href="#the-ten-stop-baseline" title="Link to this heading">¶</a></h2>
 <p>A quarter of a cast-iron disc, 240 mm across, with 24 straight vanes between two rings and a hat
@@ -352,11 +365,11 @@ the same disc scatters on another mesh.</p></li>
 </section>
 <section id="mass-versus-peak-temperature">
 <h2>Mass versus peak temperature<a class="headerlink" href="#mass-versus-peak-temperature" title="Link to this heading">¶</a></h2>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <img alt="FEM-evaluated disc mass falls from 4.68 kg at 321 °C to 3.86 kg at 343 °C." src="../_images/curve.png" />
 <figcaption>
 <p><span class="caption-text">Each point is a FEM-evaluated candidate for a different peak pad-temperature limit.
-Near the baseline temperature, the selected candidate saves 0.71 kg (14.6%).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+Near the baseline temperature, the selected candidate saves 0.71 kg (14.6%).</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="admonition-verifying-the-hat-stress admonition">
@@ -370,11 +383,11 @@ can verify individual designs.</p>
 </section>
 <section id="what-changed-in-the-disc">
 <h2>What changed in the disc<a class="headerlink" href="#what-changed-in-the-disc" title="Link to this heading">¶</a></h2>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <img alt="A cutaway locates section A–A. The overlaid CAD outlines show the selected disc's wider vent gap, thinner friction rings and thinner hat wall." src="../_images/cad-sheet.svg" />
 <figcaption>
 <p><span class="caption-text">The radial section comes from the two STEP models. Dashed gray marks the baseline
-and solid blue marks the selected design.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+and solid blue marks the selected design.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="table-wrapper docutils container">
@@ -416,25 +429,25 @@ and solid blue marks the selected design.</span><a class="headerlink" href="#id2
 <p>The selected disc uses thinner rings, vanes and hat walls, and a wider vent gap.
 At nominal conditions its peak temperature stays close to the baseline while pad stress,
 hat stress and bending all decrease.</p>
-<figure class="align-default" id="id3">
+<figure class="align-default" id="id4">
 <img alt="Over ten stops the hottest point climbs to about 330 °C for both discs; the best disc bends less" src="../_images/stops.png" />
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">stops</span></code>: both discs through the ten stops. The best disc starts warmer, since it holds less
-heat, and cools faster.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-<figure class="align-default" id="id4">
-<img alt="Both discs with a quarter open: hot pad faces and rings, a cool hat; the stress is highest where the hat meets the ring" src="../_images/discs.png" />
-<figcaption>
-<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">discs</span></code>: at the end of the tenth stop. The stress peaks in the rounded corner between hat and
-ring.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+heat, and cools faster.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id5">
+<img alt="Both discs with a quarter open: hot pad faces and rings, a cool hat; the stress is highest where the hat meets the ring" src="../_images/discs.png" />
+<figcaption>
+<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">discs</span></code>: at the end of the tenth stop. The stress peaks in the rounded corner between hat and
+ring.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id6">
 <img alt="Ring thickness drives mass, temperature, pad stress and bending; hat height drives the hat stress. Cooling and braking heat drive most of the uncertainty" src="../_images/ranking.png" />
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">ranking</span></code>: left, over all allowed dimensions; right, for the best disc under the uncertain
-conditions.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+conditions.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <ul class="simple">
@@ -447,10 +460,10 @@ decides. Vane thickness and hat wall hardly matter, so the optimiser takes the t
 <p>The conditions vary, most likely as assumed: cooling ±30 %, braking heat ±15 %, conductivity and
 stiffness ±10 %, expansion ±5 %, ring thickness ±0.2 mm, and 0 to 1 mm worn off each pad face.
 50 solves train a second fast model, 10 more check it, and it then predicts 10,000 random cases.</p>
-<figure class="align-default" id="id6">
+<figure class="align-default" id="id7">
 <img alt="Histograms of the four outputs; the hottest point is over its limit in 58 % of the cases" src="../_images/safety.png" />
 <figcaption>
-<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">safety</span></code>: the best disc in 10,000 cases; red is over the start disc’s value.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">safety</span></code>: the best disc in 10,000 cases; red is over the start disc’s value.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="table-wrapper docutils container">
@@ -544,6 +557,28 @@ stop has the largest influence on both stress outputs, and heat and wear both dr
 </table>
 </div>
 </section>
+<section id="test-case-files">
+<h2>Test case files<a class="headerlink" href="#test-case-files" title="Link to this heading">¶</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>tutorials/brakeDisc/
+├── brake.py                     GEMSEO inputs, case pipeline and responses
+├── disc.FCStd                   Parametric FreeCAD model
+├── freecad_part.py              Headless STEP exporter
+├── geometry.py                  CAD dimensions and Gmsh mesh generation
+├── case/
+│   ├── constant/
+│   │   └── solid.yaml           Material and thermal/mechanical boundary conditions
+│   └── system/
+│       ├── controlDict.yaml     Time stepping for the ten stops
+│       └── postProcess.yaml     Temperature, stress and displacement outputs
+├── study.py                     Sampling, surrogates and sensitivity analysis
+├── run.py                       Trade-off and uncertainty study
+├── plots.py                     Plots from the study outputs
+└── test_brake.py                 CAD, thermal and study checks
+</pre></div>
+</div>
+<p>The files under <code class="docutils literal notranslate"><span class="pre">case/</span></code> are the solver template. The case pipeline exports the
+STEP geometry and generates a mesh for each design.</p>
+</section>
 <section id="run-the-tutorial">
 <h2>Run the tutorial<a class="headerlink" href="#run-the-tutorial" title="Link to this heading">¶</a></h2>
 <p>Use an environment with the NeoFOAM FEM transient heat-load branch and gemseo-neofoam
@@ -609,12 +644,14 @@ reuses them on subsequent runs.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Brake disc optimization</a><ul>
+<li><a class="reference internal" href="#problem-statement">Problem statement</a></li>
 <li><a class="reference internal" href="#the-ten-stop-baseline">The ten-stop baseline</a></li>
 <li><a class="reference internal" href="#from-cad-to-the-trade-off-curve">From CAD to the trade-off curve</a></li>
 <li><a class="reference internal" href="#mass-versus-peak-temperature">Mass versus peak temperature</a></li>
 <li><a class="reference internal" href="#what-changed-in-the-disc">What changed in the disc</a></li>
 <li><a class="reference internal" href="#how-much-margin-remains">How much margin remains?</a></li>
 <li><a class="reference internal" href="#checks">Checks</a></li>
+<li><a class="reference internal" href="#test-case-files">Test case files</a></li>
 <li><a class="reference internal" href="#run-the-tutorial">Run the tutorial</a></li>
 </ul>
 </li>
