@@ -6,3 +6,7 @@ timeSteps:
   - {duration: 56.0, deltaT: 4.0}  # cooling
 writeControl: runTime
 writeInterval: 60
+fieldIO:
+  reader: {type: vtkhdf, file: 0/fieldData.vtkhdf}
+  writers:
+    results: {type: vtkhdf, file: results/solid.vtkhdf}

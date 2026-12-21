@@ -5,12 +5,23 @@ from __future__ import annotations
 import json
 import logging
 import math
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
 import pytest
-from brake import DENSITY, DIMENSIONS, STOP_HEAT, Brake, brake_disc, disc, table
+from brake import (
+    DENSITY,
+    DIMENSIONS,
+    STOP_HEAT,
+    TEMPLATE,
+    Brake,
+    brake_disc,
+    disc,
+    table,
+    write_loads,
+)
 from geometry import FREECAD_ENV, HAT, INNER, OUTER, Disc, write_step
 from neofoam.tooling.casebuild import patch
 
@@ -20,6 +31,22 @@ needs_freecad = pytest.mark.skipif(not FREECAD_ENV.exists(), reason="no FreeCAD:
 def test_casting_error_and_wear_change_the_part() -> None:
     part = disc(Brake(t_ring=8.0, ring_error=-0.2, wear=0.5))
     assert part == replace(Disc(), t_ring=7.8, wear=0.5)
+
+
+def test_generated_loads(tmp_path: Path) -> None:
+    from neofoam_fem.case_config import load_split_case
+
+    root = tmp_path / "case"
+    shutil.copytree(TEMPLATE, root)
+    part = disc(Brake())
+    write_loads(root, part, heat=1.2, cooling=42.0)
+    case = load_split_case(root)
+    pads = case.thermal.patches["pads"]
+    assert pads.h == 42.0
+    assert pads.q * pads.factor.mean(0.0, 60.0) * 60 * part.pad_area == pytest.approx(
+        1.2 * STOP_HEAT
+    )
+    assert case.mechanical.patches["mount"].values == (0.0,)
 
 
 @needs_freecad
@@ -54,10 +81,7 @@ def test_a_stop_leaves_its_heat_in_the_disc(tmp_path: Path) -> None:
 
 
 def _no_cooling(case: object) -> None:
-    path = case.path / "0/T.yaml"  # type: ignore[attr-defined]
-    lines = path.read_text()
-    path.write_text(lines.replace("h: 60.0", "h: 0.0"))
-    assert path.read_text() != lines
+    write_loads(case.path, disc(Brake()), 1.0, 0.0)  # type: ignore[attr-defined]
 
 
 def _solve(case: Path) -> None:
