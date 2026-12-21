@@ -31,7 +31,7 @@ NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
 
 ## Tutorials
 
-- [Brake disc optimization](https://exasim-project.com/neofoam_tutorials/optimisation/brake_disc.html) with GEMSEO, FreeCAD and NeoFOAM FEM.
+[FEM optimization tutorials](https://exasim-project.com/neofoam_tutorials/optimisation/index.html) cover the plate with a hole, the MBB beam, the 3D cantilever, and the brake disc.
 
 ## Use
 

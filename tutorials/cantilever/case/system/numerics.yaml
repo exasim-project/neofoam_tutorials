@@ -1,0 +1,3 @@
+mechanical:
+  linear_solver: iterative
+  degree: 1

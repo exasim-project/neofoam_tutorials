@@ -11,6 +11,10 @@ version = "0.1.0"
 NEOFOAM_BASHRC = "$HOME/OpenFOAM/OpenFOAM-v2406/etc/bashrc"
 NEOFOAM_SRC = "$HOME/libsAndApps/NeoFOAM/.claude/worktrees/workflow-benchmarks"
 
+NEOFOAM_FEM_ENV = "${NEOFOAM_FEM_ENV:-$HOME/libsAndApps/neofoam_mechanics/.pixi/envs/default}"
+NEOFOAM_FEM_SRC = "${NEOFOAM_FEM_SRC:-$HOME/libsAndApps/neofoam_mechanics}"
+GEMSEO_NEOFOAM_SRC = "${GEMSEO_NEOFOAM_SRC:-$HOME/libsAndApps/gemseo-neofoam}"
+
 [dependencies]
 python = "3.12.*"
 pip = "*"
@@ -54,6 +58,7 @@ sphinxcontrib-mermaid = "*"
 default = ["dev", "neofoam", "docs"]
 
 [tasks]
+tutorial = "bash scripts/tutorial.sh"
 install = 'pip install -e . --no-build-isolation --no-deps'
 test = { cmd = "pytest -v", depends-on = ["install"] }
 # Exports a benchmark's NeoFOAM sweep (benchmark.yaml) to results/ and runs it with one

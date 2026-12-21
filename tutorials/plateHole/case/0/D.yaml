@@ -1,0 +1,13 @@
+boundaryField:
+  right:
+    type: traction
+  top:
+    type: traction
+  cut_x:
+    type: fixedComponents
+    components:
+    - y
+  cut_y:
+    type: fixedComponents
+    components:
+    - x
