@@ -12,8 +12,8 @@ gemseo-neofoam, which turns a case into a GEMSEO discipline.
 
 Run the structural tutorials in an environment that has NeoFOAM FEM's
 ``main`` branch installed. This registers the ``elasticsolid`` command with
-NeoFOAM. The brake-disc reference uses a pinned FEM revision documented on its
-own page. ``NEOFOAM_FEM_ENV``, ``NEOFOAM_FEM_SRC`` and
+NeoFOAM. The brake-disc tutorial requires a FEM build with the
+``thermoelasticsolid`` command. ``NEOFOAM_FEM_ENV``, ``NEOFOAM_FEM_SRC`` and
 ``GEMSEO_NEOFOAM_SRC`` select the environment and source checkouts.
 
 .. toctree::
