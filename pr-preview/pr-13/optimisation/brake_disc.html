@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="prev" title="Field operations" href="../performance/field_operations.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="prev" title="cantilever" href="cantilever.html">
 
     <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
         <title>Brake disc optimization - NeoFOAM verification</title>
@@ -212,7 +212,13 @@
 <li class="toctree-l2"><a class="reference internal" href="../performance/field_operations.html">Field operations</a></li>
 </ul>
 </li>
-<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Brake disc optimization</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Optimisation</a><input aria-label="Toggle navigation of Optimisation" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="plate_hole.html">plateHole</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mbb_beam.html">MBB beam topology optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cantilever.html">cantilever</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Brake disc optimization</a></li>
+</ul>
+</li>
 </ul>
 
 </div>
@@ -565,10 +571,14 @@ stop has the largest influence on both stress outputs, and heat and wear both dr
 ├── freecad_part.py              Headless STEP exporter
 ├── geometry.py                  CAD dimensions and Gmsh mesh generation
 ├── case/
+│   ├── 0/
+│   │   ├── D.yaml               Displacement boundary-condition types
+│   │   └── T.yaml               Thermal boundary-condition types and CSV load reference
 │   ├── constant/
-│   │   └── solid.yaml           Material and thermal/mechanical boundary conditions
+│   │   └── solid.yaml           Material, physics and mesh path
 │   └── system/
-│       ├── controlDict.yaml     Time stepping for the ten stops
+│       ├── controlDict.yaml     Time stepping, reads and writes
+│       ├── numerics.yaml        Element degrees and linear solver settings
 │       └── postProcess.yaml     Temperature, stress and displacement outputs
 ├── study.py                     Sampling, surrogates and sensitivity analysis
 ├── run.py                       Trade-off and uncertainty study
@@ -576,12 +586,15 @@ stop has the largest influence on both stress outputs, and heat and wear both dr
 └── test_brake.py                 CAD, thermal and study checks
 </pre></div>
 </div>
-<p>The files under <code class="docutils literal notranslate"><span class="pre">case/</span></code> are the solver template. The case pipeline exports the
-STEP geometry and generates a mesh for each design.</p>
+<p>The case pipeline exports <code class="docutils literal notranslate"><span class="pre">constant/disc.step</span></code> and generates <code class="docutils literal notranslate"><span class="pre">constant/disc.msh</span></code>.
+It also writes <code class="docutils literal notranslate"><span class="pre">0/fieldData.vtkhdf</span></code> for uniform initial and boundary values and
+<code class="docutils literal notranslate"><span class="pre">constant/loads/pad-flux.csv</span></code> for the repeating braking pulse. The solver reads
+the mesh path from <code class="docutils literal notranslate"><span class="pre">constant/solid.yaml</span></code> and the field reader and result writer
+from <code class="docutils literal notranslate"><span class="pre">system/controlDict.yaml</span></code>.</p>
 </section>
 <section id="run-the-tutorial">
 <h2>Run the tutorial<a class="headerlink" href="#run-the-tutorial" title="Link to this heading">¶</a></h2>
-<p>Use an environment with the NeoFOAM FEM transient heat-load branch and gemseo-neofoam
+<p>Use an environment with the NeoFOAM FEM <code class="docutils literal notranslate"><span class="pre">feat/fem-case-config</span></code> branch and gemseo-neofoam
 installed, and set FREECAD_ENV to the FreeCAD environment. For GEMSEO 6.3, the study
 uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. From the repository root:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tutorials/brakeDisc/run.py<span class="w"> </span>--smoke
@@ -602,14 +615,14 @@ reuses them on subsequent runs.</p>
         
         <div class="related-pages">
           
-          <a class="prev-page" href="../performance/field_operations.html">
+          <a class="prev-page" href="cantilever.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Field operations</div>
+                <div class="title">cantilever</div>
                 
               </div>
             </a>

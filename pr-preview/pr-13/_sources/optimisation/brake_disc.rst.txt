@@ -249,23 +249,30 @@ Test case files
    ├── freecad_part.py              Headless STEP exporter
    ├── geometry.py                  CAD dimensions and Gmsh mesh generation
    ├── case/
+   │   ├── 0/
+   │   │   ├── D.yaml               Displacement boundary-condition types
+   │   │   └── T.yaml               Thermal boundary-condition types and CSV load reference
    │   ├── constant/
-   │   │   └── solid.yaml           Material and thermal/mechanical boundary conditions
+   │   │   └── solid.yaml           Material, physics and mesh path
    │   └── system/
-   │       ├── controlDict.yaml     Time stepping for the ten stops
+   │       ├── controlDict.yaml     Time stepping, reads and writes
+   │       ├── numerics.yaml        Element degrees and linear solver settings
    │       └── postProcess.yaml     Temperature, stress and displacement outputs
    ├── study.py                     Sampling, surrogates and sensitivity analysis
    ├── run.py                       Trade-off and uncertainty study
    ├── plots.py                     Plots from the study outputs
    └── test_brake.py                 CAD, thermal and study checks
 
-The files under ``case/`` are the solver template. The case pipeline exports the
-STEP geometry and generates a mesh for each design.
+The case pipeline exports ``constant/disc.step`` and generates ``constant/disc.msh``.
+It also writes ``0/fieldData.vtkhdf`` for uniform initial and boundary values and
+``constant/loads/pad-flux.csv`` for the repeating braking pulse. The solver reads
+the mesh path from ``constant/solid.yaml`` and the field reader and result writer
+from ``system/controlDict.yaml``.
 
 Run the tutorial
 ----------------
 
-Use an environment with the NeoFOAM FEM transient heat-load branch and gemseo-neofoam
+Use an environment with the NeoFOAM FEM ``feat/fem-case-config`` branch and gemseo-neofoam
 installed, and set FREECAD_ENV to the FreeCAD environment. For GEMSEO 6.3, the study
 uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. From the repository root:
 
