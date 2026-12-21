@@ -1,0 +1,11 @@
+internalField: 293.15
+boundaryField:
+  # q, the heat at the start of a stop, is set by brake.py; it falls to zero in 4 s
+  pads:
+    type: heatFlux
+    q: 0.0
+    factor: {points: [[0.0, 1.0], [4.0, 0.0]], period: 60.0}
+    h: 60.0
+    T_inf: 293.15
+  hat: {type: convection, h: 60.0, T_inf: 293.15}
+  wall: {type: convection, h: 60.0, T_inf: 293.15}
