@@ -9,6 +9,7 @@ import pandas as pd
 from gemseo_neofoam import NeoFoamDiscipline, Variables
 from geometry import Disc, write_mesh, write_step
 from neofoam.tooling.casebuild import CaseDir, Pipeline, from_template, patch
+from neofoam_fem.field_io import write_uniform
 from pydantic import Field
 
 TEMPLATE = Path(__file__).parent / "case"
@@ -68,19 +69,30 @@ def brake_disc(brake: Brake) -> Pipeline:
         "material.k": brake.conductivity,
         "material.rho": DENSITY,
     }
-    heat_load = {
-        # falls from its peak to zero in a stop, so the peak is twice the average
-        "boundaryField.pads.q": 2 * brake.heat * STOP_HEAT / STOP_TIME / part.pad_area,
-        "boundaryField.pads.h": brake.cooling,
-        "boundaryField.hat.h": brake.cooling,
-        "boundaryField.wall.h": brake.cooling,
+
+    def loads(case: CaseDir) -> None:
+        write_loads(case.path, part, brake.heat, brake.cooling)
+
+    return from_template(TEMPLATE) | patch("constant/solid.yaml", settings) | loads | mesh
+
+
+def write_loads(root: Path, part: Disc, heat: float, cooling: float) -> None:
+    values = {
+        "T/internalField": 293.15,
+        "D/internalField": [0.0, 0.0, 0.0],
+        "D/mount/value": 0.0,
+        "D/cut_x/value": 0.0,
+        "D/cut_y/value": 0.0,
     }
-    return (
-        from_template(TEMPLATE)
-        | patch("constant/solid.yaml", settings)
-        | patch("0/T.yaml", heat_load)
-        | mesh
-    )
+    for patch_name in ("pads", "hat", "wall"):
+        values[f"T/{patch_name}/h"] = cooling
+        values[f"T/{patch_name}/T_inf"] = 293.15
+    write_uniform(root / "0/fieldData.vtkhdf", values)
+    # A triangular pulse deposits the specified energy over one stop.
+    peak = 2 * heat * STOP_HEAT / STOP_TIME / part.pad_area
+    loads = root / "constant/loads"
+    loads.mkdir(exist_ok=True)
+    (loads / "pad-flux.csv").write_text(f"time_s,flux_W_m2\n0,{peak}\n{STOP_TIME},0\n")
 
 
 def table(case: Path, name: str) -> pd.Series:
