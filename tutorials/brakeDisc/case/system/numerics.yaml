@@ -1,0 +1,5 @@
+thermal:
+  degree: 2
+mechanical:
+  degree: 2
+  linear_solver: direct

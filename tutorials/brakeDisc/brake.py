@@ -67,13 +67,20 @@ def brake_disc(brake: Brake) -> Pipeline:
         "material.alpha": brake.expansion * 1e-6,
         "material.k": brake.conductivity,
         "material.rho": DENSITY,
-        # falls from its peak to zero in a stop, so the peak is twice the average
-        "thermal.patches.pads.q": 2 * brake.heat * STOP_HEAT / STOP_TIME / part.pad_area,
-        "thermal.patches.pads.h": brake.cooling,
-        "thermal.patches.hat.h": brake.cooling,
-        "thermal.patches.wall.h": brake.cooling,
     }
-    return from_template(TEMPLATE) | patch("constant/solid.yaml", settings) | mesh
+    heat_load = {
+        # falls from its peak to zero in a stop, so the peak is twice the average
+        "boundaryField.pads.q": 2 * brake.heat * STOP_HEAT / STOP_TIME / part.pad_area,
+        "boundaryField.pads.h": brake.cooling,
+        "boundaryField.hat.h": brake.cooling,
+        "boundaryField.wall.h": brake.cooling,
+    }
+    return (
+        from_template(TEMPLATE)
+        | patch("constant/solid.yaml", settings)
+        | patch("0/T.yaml", heat_load)
+        | mesh
+    )
 
 
 def table(case: Path, name: str) -> pd.Series:

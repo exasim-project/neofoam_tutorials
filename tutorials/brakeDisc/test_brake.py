@@ -54,7 +54,7 @@ def test_a_stop_leaves_its_heat_in_the_disc(tmp_path: Path) -> None:
 
 
 def _no_cooling(case: object) -> None:
-    path = case.path / "constant/solid.yaml"  # type: ignore[attr-defined]
+    path = case.path / "0/T.yaml"  # type: ignore[attr-defined]
     lines = path.read_text()
     path.write_text(lines.replace("h: 60.0", "h: 0.0"))
     assert path.read_text() != lines
