@@ -1,22 +1,12 @@
-brake disc
-==========
+Brake disc optimization
+=======================
 
-Why and what is shown
+How much lighter can a brake disc be for the same ten-stop cycle, and how much margin is
+left? This tutorial uses GEMSEO to build a mass–temperature trade-off, verifies candidate
+designs with finite-element solves, and follows one design into an uncertainty analysis.
+
+The ten-stop baseline
 ---------------------
-
-How light can a ventilated brake disc get before it runs hotter, stresses itself more or bends
-more? Each answer needs a CAD model, a mesh and a transient heat and stress solve, so this
-tutorial shows how GEMSEO gets far with few solves:
-
-- **CAD in the loop:** GEMSEO passes five dimensions to a FreeCAD file, which builds the disc.
-- **A fast model:** a Gaussian process learns 60 solved discs and stands in for the solver.
-- **A ranking:** Sobol indices say which dimension matters for what.
-- **A trade-off curve:** the lightest disc for each temperature limit, confirmed by real solves.
-- **An uncertainty analysis:** how often the best disc breaks its limits when cooling, braking,
-  material, casting and wear vary.
-
-Case
-----
 
 A quarter of a cast-iron disc, 240 mm across, with 24 straight vanes between two rings and a hat
 that is bolted to the wheel. The car weighs 1200 kg and stops ten times from 100 km/h, once a
@@ -55,17 +45,14 @@ both pad faces, strongest at the start of a stop.
 The dimensions GEMSEO may change, in mm, start values in brackets: ring thickness 5–10 (7), gap
 6–14 (10), vane thickness 4–9 (6), hat wall 4–9 (7) and hat height 18–32 (24).
 
-How it works
-------------
+From CAD to the trade-off curve
+-------------------------------
 
-.. code-block:: bash
-
-   TUTORIAL_ENV=PATH/TO/VENV pixi run tutorial tutorials/brakeDisc [--smoke]
-
-It needs the neofoam_fem branch ``feat/transient-heat-load``, FreeCAD (``FREECAD_ENV``) and a venv
-on top of neofoam_fem's environment with the versions GEMSEO 6.3 supports:
-``scikit-learn<=1.7.2`` and ``openturns>=1.20,<=1.25``. A full run solves about 160 discs; solved
-discs are kept, so a second run only adds what is missing.
+GEMSEO varies five dimensions in FreeCAD and runs the same meshing and transient FEM workflow
+for each design. Gaussian-process surrogates trained on 60 FEM solves predict the responses.
+Another 15 solves check those predictions. GEMSEO searches for low-mass designs at a sequence
+of peak-temperature limits, subject to the baseline values for pad stress, hat stress and
+bending.
 
 .. literalinclude:: ../../tutorials/brakeDisc/brake.py
    :pyobject: Response
@@ -73,7 +60,6 @@ discs are kept, so a second run only adds what is missing.
 - **The outputs are the worst of the ten stops:** the hottest point and the highest von Mises
   stress on the pad faces and on the hat wall, read on the surface itself, and how far the pad face
   bends along the axle between its inner and outer edge.
-- **Better means:** lighter, and none of the four worse than for the start disc.
 
 .. literalinclude:: ../../tutorials/brakeDisc/study.py
    :pyobject: lightest
@@ -82,13 +68,31 @@ discs are kept, so a second run only adds what is missing.
   the training data, three times. The optimiser aims 0.05 % to 3 % below the limits, about how much
   the same disc scatters on another mesh.
 
-Results
--------
+Mass versus peak temperature
+-----------------------------
 
 .. figure:: /_static/brakeDisc/curve.png
-   :alt: The mass falls from 4.68 kg at 321 °C to 3.86 kg at 343 °C; the start disc lies far above the curve
+   :alt: FEM-evaluated disc mass falls from 4.68 kg at 321 °C to 3.86 kg at 343 °C.
 
-   ``curve``: the lightest disc for each limit on the hottest point, each one solved.
+   Each point is a FEM-evaluated candidate for a different peak pad-temperature limit.
+   Near the baseline temperature, the selected candidate saves 0.71 kg (14.6%).
+
+.. admonition:: Verifying the hat stress
+
+   Curvature refinement resolves the inner hat fillet where the surface stress peaks.
+   For a mesh-sensitive design, optional adaptive refinement changed the ten-stop peak
+   from 167.1 to 167.8 MPa. The initial solve took 160 s and the adaptive run took 371 s
+   in total. The design sweep uses fixed curvature refinement, and adaptive remeshing
+   can verify individual designs.
+
+What changed in the disc
+------------------------
+
+.. figure:: /_static/brakeDisc/cad-sheet.svg
+   :alt: A cutaway locates section A–A. The overlaid CAD outlines show the selected disc's wider vent gap, thinner friction rings and thinner hat wall.
+
+   The radial section comes from the two STEP models. Dashed gray marks the baseline
+   and solid blue marks the selected design.
 
 .. list-table::
    :header-rows: 1
@@ -115,9 +119,9 @@ Results
      - 95.5
      - 84.6
 
-- **15 % lighter, and no worse in anything:** thinner rings and a wider gap keep the surface that
-  cools while removing iron; vanes and hat wall go to their thinnest.
-- **The start disc wastes iron:** the curve's heaviest disc is lighter and 12 °C cooler.
+The selected disc uses thinner rings, vanes and hat walls, and a wider vent gap.
+At nominal conditions its peak temperature stays close to the baseline while pad stress,
+hat stress and bending all decrease.
 
 .. figure:: /_static/brakeDisc/stops.png
    :alt: Over ten stops the hottest point climbs to about 330 °C for both discs; the best disc bends less
@@ -140,8 +144,8 @@ Results
 - **Ring thickness decides almost everything,** except the hat stress, which the hat's height
   decides. Vane thickness and hat wall hardly matter, so the optimiser takes the thinnest.
 
-How safe is the best disc?
---------------------------
+How much margin remains?
+------------------------
 
 The conditions vary, most likely as assumed: cooling ±30 %, braking heat ±15 %, conductivity and
 stiffness ±10 %, expansion ±5 %, ring thickness ±0.2 mm, and 0 to 1 mm worn off each pad face.
@@ -159,7 +163,7 @@ stiffness ±10 %, expansion ±5 %, ring thickness ±0.2 mm, and 0 to 1 mm worn o
      - Limit
      - Mean
      - Over the limit
-     - Margin for 1 in 20
+     - 95th percentile above reference
      - Model error
    * - Hottest point [°C]
      - 333
@@ -170,7 +174,7 @@ stiffness ±10 %, expansion ±5 %, ring thickness ±0.2 mm, and 0 to 1 mm worn o
    * - Stress on the pad faces [MPa]
      - 93
      - 83
-     - 10 %
+     - 9.5 %
      - 2.7
      - 3.5 %
    * - Stress on the hat wall [MPa]
@@ -186,12 +190,10 @@ stiffness ±10 %, expansion ±5 %, ring thickness ±0.2 mm, and 0 to 1 mm worn o
      - 13
      - 0.6 %
 
-- **On its limits, the best disc goes over them often,** as expected for an optimum: wear and a
-  warmer average push it past more often than not.
-- **The temperature needs a margin of 71 °C** to break its limit in only 1 in 20 cases. No disc
-  in the allowed range is that much cooler: the uncertainty in cooling and braking heat is larger
-  than what the dimensions can change. A real limit must be set with that margin, not met exactly.
-- **Wear decides the bending,** with braking heat; cooling and braking heat decide the temperature.
+Across the 10,000 predictions, **66.6% exceeded at least one baseline reference value**.
+Those values come from the simulated baseline. The exceedance rates depend on the assumed
+input distributions. Cooling is the largest contributor to temperature variation, heat per
+stop has the largest influence on both stress outputs, and heat and wear both drive bending.
 
 Checks
 ------
@@ -223,6 +225,21 @@ Checks
    * - Uncertainty model on its 10 check solves
      - 5 %, stresses 10 %
      - see the table above
+
+Run the tutorial
+----------------
+
+Use an environment with the NeoFOAM FEM transient heat-load branch and gemseo-neofoam
+installed, and set FREECAD_ENV to the FreeCAD environment. For GEMSEO 6.3, the study
+uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. From the repository root:
+
+.. code-block:: bash
+
+   python tutorials/brakeDisc/run.py --smoke
+   python tutorials/brakeDisc/run.py
+
+The smoke run uses a small sample. The full run keeps completed sample tables and
+reuses them on subsequent runs.
 
 Every disc of the curve: :download:`curve.csv </_static/brakeDisc/curve.csv>`, the safety table:
 :download:`safety.csv </_static/brakeDisc/safety.csv>`, and all numbers:
