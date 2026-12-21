@@ -89,7 +89,11 @@ def _solve(case: Path) -> None:
 
     with (case / "log").open("w") as log:
         subprocess.run(
-            ["neofoam", "solver", "fenicsxsolid"], cwd=case, check=True, stdout=log, stderr=log
+            ["neofoam", "solver", "thermoelasticsolid"],
+            cwd=case,
+            check=True,
+            stdout=log,
+            stderr=log,
         )
 
 

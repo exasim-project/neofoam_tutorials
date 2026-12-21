@@ -83,7 +83,7 @@ def _solve_to_hottest(case: Path, disc: Mapping[str, float]) -> Path:
         times = patch("system/controlDict.yaml", {"endTime": HOTTEST, "writeInterval": HOTTEST})
         (brake_disc(Brake(**inputs)) | times).build_at(case)
         with (case / "log").open("w") as log:
-            command = ["neofoam", "solver", "fenicsxsolid"]
+            command = ["neofoam", "solver", "thermoelasticsolid"]
             subprocess.run(command, cwd=case, check=True, stdout=log, stderr=log)
     return case
 

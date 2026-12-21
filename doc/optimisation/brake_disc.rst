@@ -272,12 +272,11 @@ from ``system/controlDict.yaml``.
 Run the tutorial
 ----------------
 
-Use an environment with NeoFOAM FEM at commit ``83441bf`` and gemseo-neofoam
-installed, and set FREECAD_ENV to the FreeCAD environment. For GEMSEO 6.3, the study
-uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. The brake-disc
-reference uses that FEM revision's combined ``fenicsxsolid`` command to preserve
-the same-mesh quadratic temperature field in the stress calculation. Install that
-revision's solver entry points in the tutorial environment.
+Install NeoFOAM FEM with the public ``thermoelasticsolid`` solver registered in the
+tutorial environment, along with gemseo-neofoam. Set ``FREECAD_ENV`` to the FreeCAD
+environment. For GEMSEO 6.3, the study uses scikit-learn through 1.7.2 and OpenTURNS
+1.20 to 1.25. The solver uses the same quadratic temperature field and mesh for
+thermal strain and writes the postprocessing tables read by GEMSEO.
 
 From the repository root:
 
