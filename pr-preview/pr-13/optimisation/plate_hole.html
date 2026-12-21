@@ -276,7 +276,7 @@ stress is then the same all along the hole: 100 + 50 = 150 MPa, instead of 250 M
 </section>
 <section id="how-it-works">
 <h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h2>
-<p>Use NeoFOAM FEM’s <code class="docutils literal notranslate"><span class="pre">feat/fem-case-config</span></code> branch. The case separates mesh and
+<p>Use NeoFOAM FEM’s <code class="docutils literal notranslate"><span class="pre">main</span></code> branch. The case separates mesh and
 physics in <code class="docutils literal notranslate"><span class="pre">constant/solid.yaml</span></code>, boundary-condition types in <code class="docutils literal notranslate"><span class="pre">0/D.yaml</span></code>,
 and solver choices in <code class="docutils literal notranslate"><span class="pre">system/numerics.yaml</span></code>. The tutorial generates the
 uniform displacement and load data in <code class="docutils literal notranslate"><span class="pre">0/fieldData.vtkhdf</span></code>; the reader and
@@ -290,7 +290,7 @@ select the checkouts.</p>
 <p><code class="docutils literal notranslate"><span class="pre">plate.py</span></code> describes the case to GEMSEO: the inputs (half axes), how to build the case and how
 to read the stress and its gradient.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">discipline</span><span class="p">(</span><span class="n">run_root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NeoFoamDiscipline</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">NeoFoamDiscipline</span><span class="p">(</span><span class="n">plate</span><span class="p">,</span> <span class="s2">"fenicsxsolid"</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">run_root</span><span class="p">,</span> <span class="n">stress_gradient</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">NeoFoamDiscipline</span><span class="p">(</span><span class="n">plate</span><span class="p">,</span> <span class="s2">"elasticsolid"</span><span class="p">,</span> <span class="n">stress</span><span class="p">,</span> <span class="n">run_root</span><span class="p">,</span> <span class="n">stress_gradient</span><span class="p">)</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">run.py</span></code> sets up the optimisation: lower the stress, keep the area.</p>

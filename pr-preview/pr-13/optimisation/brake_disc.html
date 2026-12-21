@@ -594,9 +594,13 @@ from <code class="docutils literal notranslate"><span class="pre">system/control
 </section>
 <section id="run-the-tutorial">
 <h2>Run the tutorial<a class="headerlink" href="#run-the-tutorial" title="Link to this heading">¶</a></h2>
-<p>Use an environment with the NeoFOAM FEM <code class="docutils literal notranslate"><span class="pre">feat/fem-case-config</span></code> branch and gemseo-neofoam
+<p>Use an environment with NeoFOAM FEM at commit <code class="docutils literal notranslate"><span class="pre">83441bf</span></code> and gemseo-neofoam
 installed, and set FREECAD_ENV to the FreeCAD environment. For GEMSEO 6.3, the study
-uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. From the repository root:</p>
+uses scikit-learn through 1.7.2 and OpenTURNS 1.20 to 1.25. The brake-disc
+reference uses that FEM revision’s combined <code class="docutils literal notranslate"><span class="pre">fenicsxsolid</span></code> command to preserve
+the same-mesh quadratic temperature field in the stress calculation. Install that
+revision’s solver entry points in the tutorial environment.</p>
+<p>From the repository root:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tutorials/brakeDisc/run.py<span class="w"> </span>--smoke
 python<span class="w"> </span>tutorials/brakeDisc/run.py
 </pre></div>
