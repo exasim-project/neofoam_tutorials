@@ -11,8 +11,8 @@ version = "0.1.0"
 NEOFOAM_BASHRC = "$HOME/OpenFOAM/OpenFOAM-v2406/etc/bashrc"
 NEOFOAM_SRC = "$HOME/libsAndApps/NeoFOAM/.claude/worktrees/workflow-benchmarks"
 
-NEOFOAM_FEM_ENV = "${NEOFOAM_FEM_ENV:-$HOME/libsAndApps/neofoam_mechanics/.pixi/envs/default}"
-NEOFOAM_FEM_SRC = "${NEOFOAM_FEM_SRC:-$HOME/libsAndApps/neofoam_mechanics}"
+NEOFOAM_FEM_ENV = "${NEOFOAM_FEM_ENV:-$HOME/libsAndApps/neofoam_fem/.pixi/envs/default}"
+NEOFOAM_FEM_SRC = "${NEOFOAM_FEM_SRC:-$HOME/libsAndApps/neofoam_fem}"
 GEMSEO_NEOFOAM_SRC = "${GEMSEO_NEOFOAM_SRC:-$HOME/libsAndApps/gemseo-neofoam}"
 
 [dependencies]
