@@ -10,7 +10,7 @@ from pathlib import Path
 
 import gmsh
 import numpy as np
-from neofoam_fem.mesh import step_to_msh
+from neofoam_fem.mesh.solid_mesh import step_to_msh
 
 HERE = Path(__file__).resolve().parent
 #: an environment with FreeCAD

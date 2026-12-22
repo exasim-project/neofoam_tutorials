@@ -10,7 +10,7 @@ gemseo-neofoam, which turns a case into a GEMSEO discipline.
 
 - :doc:`brake_disc`: a mass–temperature trade-off and uncertainty after ten braking stops.
 
-Run the tutorials in an environment with NeoFOAM FEM at commit ``cc5c0a5``
+Run the tutorials in an environment with NeoFOAM FEM at commit ``f577353``
 or later. This registers ``elasticsolid`` with NeoFOAM and supports the
 brake disc's optional heat-conduction model. ``NEOFOAM_FEM_ENV``,
 ``NEOFOAM_FEM_SRC`` and ``GEMSEO_NEOFOAM_SRC`` select the environment

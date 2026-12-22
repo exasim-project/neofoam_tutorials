@@ -8,7 +8,7 @@ import numpy as np
 from gemseo_neofoam import NeoFoamDiscipline, Variables
 from geometry import node_movement, write_mesh
 from neofoam.tooling.casebuild import CaseDir, Pipeline, from_template
-from neofoam_fem.field_io import write_uniform
+from neofoam_fem.io.field_io import write_uniform
 from pydantic import Field
 
 TEMPLATE = Path(__file__).parent / "case"

@@ -34,7 +34,7 @@ def test_casting_error_and_wear_change_the_part() -> None:
 
 
 def test_generated_loads(tmp_path: Path) -> None:
-    from neofoam_fem.case_config import load_split_case
+    from neofoam_fem.io.case_config import load_split_case
 
     root = tmp_path / "case"
     shutil.copytree(TEMPLATE, root)
