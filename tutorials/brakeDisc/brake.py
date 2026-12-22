@@ -112,6 +112,4 @@ def response(case: Path) -> Response:
 
 
 def discipline(run_root: Path, processes: int = 1) -> NeoFoamDiscipline:
-    return NeoFoamDiscipline(
-        brake_disc, "thermoelasticsolid", response, run_root, processes=processes
-    )
+    return NeoFoamDiscipline(brake_disc, "elasticsolid", response, run_root, processes=processes)
