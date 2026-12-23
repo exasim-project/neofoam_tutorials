@@ -27,7 +27,7 @@ changes drastically from the published snapshot.
 
 Showcase runs without reference data, in [`examples/`](examples/): OpenFOAM's
 `windAroundBuildings` and `motorBike` tutorials on snappyHexMesh meshes, run with
-NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
+NeoFOAM-cpp's `neoSimpleFoam` (`examples/NAME/case/Allrun`; no Python or pixi needed).
 
 ## Tutorials
 
