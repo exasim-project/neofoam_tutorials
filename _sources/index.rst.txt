@@ -18,3 +18,4 @@ and where it does not yet match the methods it is compared against.
    single_phase/index
    multiphase/index
    performance/index
+   optimisation/index
