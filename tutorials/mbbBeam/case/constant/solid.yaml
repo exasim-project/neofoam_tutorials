@@ -1,0 +1,15 @@
+mesh:
+  type: gmsh
+  path: constant/beam.msh
+  gdim: 2
+material:
+  E: 210000000000.0
+  nu: 0.3
+mechanical:
+  plane: stress
+  thermal_strain: false
+  density:
+    file: constant/density.npy
+    penalty: 3.0
+    min_stiffness: 1.0e-09
+    filter_radius: 0.12

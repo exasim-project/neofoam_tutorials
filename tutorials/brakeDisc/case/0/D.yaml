@@ -1,0 +1,4 @@
+boundaryField:
+  mount: {type: fixedComponents, components: [z]}  # held on the hub, free to expand
+  cut_x: {type: fixedComponents, components: [x]}  # symmetry
+  cut_y: {type: fixedComponents, components: [y]}

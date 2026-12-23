@@ -1,0 +1,7 @@
+# A quarter of a cast-iron brake disc: ten stops, one a minute. Mesh in mm.
+mesh: {type: gmsh, path: constant/disc.msh, gdim: 3, scale: 1.0e-3}
+material: {E: 110.0e+9, nu: 0.26, alpha: 11.0e-6, k: 50.0, rho: 7200.0, cp: 460.0}
+thermal:
+  transient: true
+mechanical:
+  thermal_strain: true

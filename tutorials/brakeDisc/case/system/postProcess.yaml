@@ -1,0 +1,31 @@
+tables:
+  - name: pad_temperature
+    source: {type: solidSurface, field: T, patch: pads}
+    pipeline: [{type: max}]
+  - name: pad_stress
+    source: {type: solidSurface, field: von_mises, patch: pads}
+    pipeline: [{type: max}]
+  - name: pad_tension
+    source: {type: solidSurface, field: principal_max, patch: pads}
+    pipeline: [{type: max}]
+  - name: hat_stress
+    source: {type: solidSurface, field: von_mises, patch: hat}
+    pipeline: [{type: max}]
+  - name: heat
+    source: {type: solidField, field: T}
+    pipeline: [{type: volIntegrate}]
+  # how far the upper pad face moves along the axle, near its inner and near its outer edge
+  - name: pad_inner
+    source: {type: solidSurface, field: D, patch: pads}
+    pipeline:
+      - {type: box, min: [0, 0, 0.01], max: [1, 1, 1]}
+      - {type: sphere, center: [0, 0, 0.02], radius: 0.075}
+      - {type: component, index: 2}
+      - {type: mean}
+  - name: pad_outer
+    source: {type: solidSurface, field: D, patch: pads}
+    pipeline:
+      - {type: box, min: [0, 0, 0.01], max: [1, 1, 1]}
+      - {type: not, region: {type: sphere, center: [0, 0, 0.02], radius: 0.112}}
+      - {type: component, index: 2}
+      - {type: mean}

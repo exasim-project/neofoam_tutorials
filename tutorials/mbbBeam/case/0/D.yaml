@@ -1,0 +1,11 @@
+boundaryField:
+  symmetry:
+    type: fixedComponents
+    components:
+    - x
+  roller:
+    type: fixedComponents
+    components:
+    - y
+  load:
+    type: traction

@@ -1,0 +1,9 @@
+boundaryField:
+  wall:
+    type: fixed
+  symmetry:
+    type: fixedComponents
+    components:
+    - z
+  load:
+    type: traction

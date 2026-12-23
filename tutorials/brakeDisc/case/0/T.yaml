@@ -1,0 +1,12 @@
+boundaryField:
+  pads:
+    type: heatFlux
+    convection: true
+    timeSeries:
+      file: constant/loads/pad-flux.csv
+      timeColumn: time_s
+      valueColumn: flux_W_m2
+      interpolation: linear
+      period: 60.0
+  hat: {type: convection}
+  wall: {type: convection}

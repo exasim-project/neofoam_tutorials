@@ -29,6 +29,10 @@ Showcase runs without reference data, in [`examples/`](examples/): OpenFOAM's
 `windAroundBuildings` and `motorBike` tutorials on snappyHexMesh meshes, run with
 NeoFOAM's `incompressibleFluidNeoN` (`examples/NAME/case/Allrun`).
 
+## Tutorials
+
+[FEM optimization tutorials](https://exasim-project.com/neofoam_tutorials/optimisation/index.html) cover the plate with a hole, the MBB beam, the 3D cantilever, and the brake disc.
+
 ## Use
 
 Requires [pixi](https://pixi.sh), OpenFOAM-v2406 (for NeoFOAM's pybFoam) and a NeoFOAM

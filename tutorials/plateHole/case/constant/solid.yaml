@@ -1,0 +1,11 @@
+mesh:
+  type: gmsh
+  path: constant/plate.msh
+  gdim: 2
+material:
+  E: 210000000000.0
+  nu: 0.3
+  rho: 7850.0
+mechanical:
+  plane: stress
+  thermal_strain: false
